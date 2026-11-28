@@ -10,7 +10,7 @@ const navigation = [
       { label: "Products", href: "/admin/products", icon: "▣" },
       { label: "Orders", icon: "▤", upcoming: true },
       { label: "Customers", icon: "♙", upcoming: true },
-      { label: "Inventory", icon: "▥", upcoming: true },
+     { label: "Inventory", href: "/admin/inventory", icon: "▥" },
     ],
   },
   {
