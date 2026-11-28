@@ -191,3 +191,152 @@ export async function createProduct(formData) {
     message: "Product created successfully.",
   };
 }
+
+export async function createCoupon(formData) {
+  const { supabase, error: authError } =
+    await getAdminClient();
+
+  if (authError) {
+    return { success: false, message: authError };
+  }
+
+  const code = String(formData.code || "")
+    .trim()
+    .toUpperCase();
+
+  const description = String(
+    formData.description || ""
+  ).trim();
+
+  const discountType = String(
+    formData.discount_type || ""
+  ).trim();
+
+  const discountValue = Number(formData.discount_value);
+
+  const minimumOrderAmount =
+    formData.minimum_order_amount === "" ||
+    formData.minimum_order_amount == null
+      ? 0
+      : Number(formData.minimum_order_amount);
+
+  const usageLimit =
+    formData.usage_limit === "" ||
+    formData.usage_limit == null
+      ? null
+      : Number(formData.usage_limit);
+
+  const startsAt = formData.starts_at
+    ? new Date(formData.starts_at)
+    : null;
+
+  const expiresAt = formData.expires_at
+    ? new Date(formData.expires_at)
+    : null;
+
+  const isActive = formData.is_active === true;
+
+  if (!code || !/^[A-Z0-9_-]+$/.test(code)) {
+    return {
+      success: false,
+      message: "Enter a valid coupon code using letters, numbers, hyphens or underscores.",
+    };
+  }
+
+  if (!["percentage", "fixed"].includes(discountType)) {
+    return {
+      success: false,
+      message: "Choose percentage or fixed discount.",
+    };
+  }
+
+  if (
+    !Number.isFinite(discountValue) ||
+    discountValue <= 0 ||
+    (discountType === "percentage" && discountValue > 100)
+  ) {
+    return {
+      success: false,
+      message:
+        discountType === "percentage"
+          ? "Percentage discount must be between 1 and 100."
+          : "Enter a valid fixed discount amount.",
+    };
+  }
+
+  if (
+    !Number.isFinite(minimumOrderAmount) ||
+    minimumOrderAmount < 0
+  ) {
+    return {
+      success: false,
+      message: "Enter a valid minimum order amount.",
+    };
+  }
+
+  if (
+    usageLimit !== null &&
+    (!Number.isInteger(usageLimit) || usageLimit < 1)
+  ) {
+    return {
+      success: false,
+      message: "Usage limit must be a positive whole number.",
+    };
+  }
+
+  if (startsAt && Number.isNaN(startsAt.getTime())) {
+    return {
+      success: false,
+      message: "Enter a valid start date.",
+    };
+  }
+
+  if (expiresAt && Number.isNaN(expiresAt.getTime())) {
+    return {
+      success: false,
+      message: "Enter a valid expiry date.",
+    };
+  }
+
+  if (startsAt && expiresAt && expiresAt <= startsAt) {
+    return {
+      success: false,
+      message: "Expiry date must be later than the start date.",
+    };
+  }
+
+  const { data, error } = await supabase
+    .from("coupons")
+    .insert({
+      code,
+      description: description || null,
+      discount_type: discountType,
+      discount_value: discountValue,
+      minimum_order_amount: minimumOrderAmount,
+      starts_at: startsAt ? startsAt.toISOString() : null,
+      expires_at: expiresAt ? expiresAt.toISOString() : null,
+      usage_limit: usageLimit,
+      usage_count: 0,
+      is_active: isActive,
+    })
+    .select("id, code")
+    .single();
+
+  if (error) {
+    return {
+      success: false,
+      message:
+        error.code === "23505"
+          ? "This coupon code already exists."
+          : error.message,
+    };
+  }
+
+  revalidatePath("/admin/marketing");
+
+  return {
+    success: true,
+    coupon: data,
+    message: "Coupon created successfully.",
+  };
+}
