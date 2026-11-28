@@ -8,7 +8,7 @@ const navigation = [
     items: [
       { label: "Dashboard", href: "/admin", icon: "▦" },
       { label: "Products", href: "/admin/products", icon: "▣" },
-      { label: "Orders", icon: "▤", upcoming: true },
+     { label: "Orders", href: "/admin/orders", icon: "▤" },
       { label: "Customers", icon: "♙", upcoming: true },
      { label: "Inventory", href: "/admin/inventory", icon: "▥" },
     ],
