@@ -1411,3 +1411,249 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 
+
+/* Admin coupon builder */
+
+.admin-coupon-builder {
+  margin-bottom: 24px;
+  padding: 26px;
+}
+
+.admin-coupon-heading {
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e9ece8;
+}
+
+.admin-coupon-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #66836b;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.admin-coupon-heading h2 {
+  margin: 0 0 6px;
+  color: #202820;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.admin-coupon-heading p,
+.admin-coupon-section-heading p {
+  margin: 0;
+  color: #778078;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-coupon-section {
+  padding: 24px 0;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.admin-coupon-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.admin-coupon-number {
+  display: flex;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #eef4ed;
+  color: #466b4b;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-coupon-section-heading h3 {
+  margin: 1px 0 5px;
+  color: #273027;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.admin-coupon-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding-left: 47px;
+}
+
+.admin-coupon-fields-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-coupon-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-coupon-field > span {
+  color: #354035;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-coupon-field > span b {
+  color: #c34d43;
+}
+
+.admin-coupon-field input,
+.admin-coupon-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dce2dc;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #263026;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.admin-coupon-field input:focus,
+.admin-coupon-field select:focus {
+  border-color: #719476;
+  box-shadow: 0 0 0 3px rgba(92, 133, 97, 0.12);
+}
+
+.admin-coupon-field input::placeholder {
+  color: #a0a8a0;
+}
+
+.admin-coupon-field small,
+.admin-coupon-active-option small {
+  color: #879087;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.admin-coupon-active-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  align-self: center;
+  padding: 13px;
+  border: 1px solid #e2e9e1;
+  border-radius: 8px;
+  background: #f8faf7;
+}
+
+.admin-coupon-active-option input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: #527b57;
+}
+
+.admin-coupon-active-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-coupon-active-option strong {
+  color: #344334;
+  font-size: 12px;
+}
+
+.admin-coupon-feedback {
+  margin: 18px 0 0 47px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.admin-coupon-feedback.is-success {
+  background: #edf7ee;
+  color: #32633a;
+}
+
+.admin-coupon-feedback.is-error {
+  background: #fff0ee;
+  color: #a23e35;
+}
+
+.admin-coupon-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0 0 47px;
+}
+
+.admin-coupon-actions p {
+  margin: 0;
+  color: #879087;
+  font-size: 11px;
+}
+
+.admin-coupon-actions button {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 7px;
+  background: #294b32;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-coupon-actions button:hover {
+  background: #203d28;
+}
+
+.admin-coupon-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+@media (max-width: 800px) {
+  .admin-coupon-fields-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-coupon-builder {
+    padding: 18px;
+  }
+
+  .admin-coupon-fields,
+  .admin-coupon-fields-three {
+    grid-template-columns: 1fr;
+    padding-left: 0;
+  }
+
+  .admin-coupon-actions {
+    align-items: stretch;
+    flex-direction: column;
+    padding-left: 0;
+  }
+
+  .admin-coupon-actions button {
+    width: 100%;
+  }
+
+  .admin-coupon-feedback {
+    margin-left: 0;
+  }
+}
+
+
+
