@@ -148,20 +148,35 @@ export async function createOrder(input) {
     console.log("Order attribution successfully attached:", data.order_number);
   }
 
-  // Mark the cart as converted and clear its saved products.
-  const { error: cartError } = await supabase
+  // Mark the cart as converted and track recovery if it was abandoned.
+  const { data: customerCart, error: cartFetchError } = await supabase
     .from("customer_carts")
-    .update({
-      status: "converted",
-      items: [],
-      subtotal: 0,
-      abandoned_at: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("user_id", user.id);
+    .select("id, status")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-  if (cartError) {
-    console.error("Cart conversion update failed:", cartError.message);
+  if (cartFetchError) {
+    console.error("Cart retrieval failed:", cartFetchError.message);
+  } else if (customerCart) {
+    const wasAbandoned = customerCart.status === "abandoned";
+    const now = new Date().toISOString();
+
+    const { error: cartError } = await supabase
+      .from("customer_carts")
+      .update({
+        status: "converted",
+        items: [],
+        subtotal: 0,
+        abandoned_at: null,
+        recovery_status: wasAbandoned ? "recovered" : "not_started",
+        recovered_at: wasAbandoned ? now : null,
+        updated_at: now,
+      })
+      .eq("id", customerCart.id);
+
+    if (cartError) {
+      console.error("Cart conversion update failed:", cartError.message);
+    }
   }
 
   return {
