@@ -1,6 +1,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import AdminCouponForm from "@/components/admin-coupon-form";
 
 export const dynamic = "force-dynamic";
 
@@ -159,6 +160,8 @@ export default async function AdminMarketingPage() {
           </p>
         </div>
       </div>
+
+      <AdminCouponForm />
 
       <section className="admin-product-stats">
         <div className="admin-stat-card">
