@@ -1657,3 +1657,276 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 
 
+
+
+/* AUTOMATIONS PAGE */
+
+.automation-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  color: var(--ink);
+}
+
+.automation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.automation-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #718078;
+}
+
+.automation-header h1 {
+  margin: 7px 0;
+  font-size: 28px;
+}
+
+.automation-header p,
+.automation-section-heading p {
+  margin: 0;
+  color: #78817c;
+  font-size: 13px;
+}
+
+.automation-live-label {
+  padding: 9px 13px;
+  border-radius: 7px;
+  background: #e9f5ed;
+  color: #287746;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .6px;
+}
+
+.automation-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.automation-stat-card,
+.automation-workflow-card {
+  background: #fff;
+  border: 1px solid #e8ece9;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.automation-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.automation-stat-card span,
+.automation-workflow-info span {
+  color: #77817b;
+  font-size: 12px;
+}
+
+.automation-stat-card strong {
+  font-size: 27px;
+}
+
+.automation-stat-card small {
+  color: #8b948f;
+  font-size: 11px;
+}
+
+.automation-green {
+  color: #25834b;
+}
+
+.automation-red {
+  color: #c34a4a;
+}
+
+.automation-stat-card .automation-date {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.automation-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.automation-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.automation-section-heading h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.automation-section-heading > span {
+  color: #77817b;
+  font-size: 12px;
+}
+
+.automation-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.automation-workflow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.automation-workflow-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.automation-workflow-top h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.automation-workflow-top p {
+  margin: 0;
+  color: #77817b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.automation-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #edf4ef;
+  color: #36774d;
+  font-size: 21px;
+}
+
+.automation-workflow-info {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0ed;
+}
+
+.automation-workflow-info div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.automation-workflow-info strong {
+  font-size: 12px;
+  text-align: right;
+}
+
+.automation-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e8ece9;
+  border-radius: 12px;
+}
+
+.automation-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.automation-table th {
+  padding: 15px;
+  background: #f8faf8;
+  color: #78817c;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.automation-table td {
+  padding: 15px;
+  border-top: 1px solid #edf0ed;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.automation-table td strong {
+  font-weight: 650;
+}
+
+.automation-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.automation-status.success {
+  background: #e8f5ec;
+  color: #267747;
+}
+
+.automation-status.failed {
+  background: #fcecec;
+  color: #b83e3e;
+}
+
+.automation-status.pending {
+  background: #fff4df;
+  color: #966c20;
+}
+
+.automation-empty {
+  padding: 30px !important;
+  color: #78817c;
+  text-align: center;
+}
+
+.automation-note {
+  margin: 0;
+  color: #7b8580;
+  font-size: 11px;
+}
+
+@media (max-width: 1000px) {
+  .automation-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .automation-workflow-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .automation-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .automation-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
