@@ -17,7 +17,7 @@ const navigation = [
     heading: "GROWTH",
     items: [
       { label: "Marketing", href: "/admin/marketing", icon: "↗" },
-     { label: "Analytics", href: "/admin/analytics", icon: "▤" }
+     { label: "Analytics", href: "/admin/analytics", icon: "▤" },
       { label: "Automations", icon: "◷", upcoming: true },
     ],
   },
