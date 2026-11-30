@@ -13,10 +13,31 @@ export default async function HomePage() {
   const supabase = await createClient();
 
   let user = null;
+  let promotions = [];
 
   if (supabase) {
     const { data } = await supabase.auth.getUser();
     user = data?.user ?? null;
+
+    const now = new Date().toISOString();
+
+    const { data: promotionData, error } = await supabase
+      .from("promotions")
+      .select("id, title, image_path, destination_url, button_label")
+      .eq("status", "published")
+      .or(`starts_at.is.null,starts_at.lte.${now}`)
+      .or(`ends_at.is.null,ends_at.gt.${now}`)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (!error && promotionData) {
+      promotions = promotionData.map((promotion) => ({
+        ...promotion,
+        image_url: supabase.storage
+          .from("promotion-images")
+          .getPublicUrl(promotion.image_path).data.publicUrl,
+      }));
+    }
   }
 
   const { products, categories } = await getCatalogue();
@@ -51,11 +72,13 @@ export default async function HomePage() {
       </header>
 
       <div className="home-container">
-        <HomePromotions products={products} />
+        <HomePromotions promotions={promotions} />
+
         <HomeProducts
           products={products}
           categories={categories}
         />
+
         <SiteFooter />
       </div>
     </main>
