@@ -1,16 +1,28 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { formatPrice } from "@/lib/format-price";
 import { readCart, writeCart } from "@/lib/cart-storage";
 import { createOrder } from "@/app/checkout/actions";
 import {
   trackEcommerce,
   formatEcommerceItem,
 } from "@/lib/data-layer";
+
+function formatMoney(amount, currency = "USD") {
+  const code = String(currency || "USD").toUpperCase();
+
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: code,
+    }).format(Number(amount || 0));
+  } catch {
+    return `${Number(amount || 0).toFixed(2)} ${code}`;
+  }
+}
 
 export default function CheckoutForm({ customerEmail, customerName }) {
   const router = useRouter();
@@ -35,18 +47,28 @@ export default function CheckoutForm({ customerEmail, customerName }) {
     setItems(readCart());
   }, []);
 
-  // Track checkout when the customer reaches checkout.
   useEffect(() => {
     if (items.length === 0 || checkoutTracked.current) return;
 
     checkoutTracked.current = true;
 
     trackEcommerce("begin_checkout", {
-      currency: "USD",
+      currency: String(items[0]?.currency || "USD").toUpperCase(),
       items: items.map((item) =>
         formatEcommerceItem(item, item.quantity)
       ),
     });
+  }, [items]);
+
+  const currencyTotals = useMemo(() => {
+    return items.reduce((totals, item) => {
+      const currency = String(item.currency || "USD").toUpperCase();
+      const lineTotal =
+        Number(item.price || 0) * Number(item.quantity || 0);
+
+      totals[currency] = (totals[currency] || 0) + lineTotal;
+      return totals;
+    }, {});
   }, [items]);
 
   function updateAddress(event) {
@@ -56,6 +78,9 @@ export default function CheckoutForm({ customerEmail, customerName }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (loading || items.length === 0) return;
+
     setLoading(true);
     setMessage("");
 
@@ -75,13 +100,12 @@ export default function CheckoutForm({ customerEmail, customerName }) {
       }
 
       if (!result.success) {
-        setMessage(result.message || "Unable to place your order.");
+        setMessage(result.message || "Unable to place your order. Please try again.");
         return;
       }
 
-      // Track purchase only after successful order creation.
       trackEcommerce("purchase", {
-        currency: result.currency || "USD",
+        currency: String(result.currency || "USD").toUpperCase(),
         value: Number(result.total || 0),
         transaction_id: result.orderNumber,
         items: items.map((item) =>
@@ -92,7 +116,7 @@ export default function CheckoutForm({ customerEmail, customerName }) {
       writeCart([]);
       setItems([]);
       setOrderNumber(result.orderNumber || "");
-      setMessage("Your order was placed successfully!");
+      setMessage("Your order has been placed successfully.");
     } catch {
       setMessage("Something went wrong. Please try again.");
     } finally {
@@ -100,23 +124,28 @@ export default function CheckoutForm({ customerEmail, customerName }) {
     }
   }
 
-  const subtotal = items.reduce(
-    (total, item) =>
-      total + Number(item.price || 0) * Number(item.quantity || 0),
-    0
-  );
-
   if (orderNumber) {
     return (
-      <section className="checkout-card">
-        <div className="eyebrow">Order confirmed</div>
-        <h1>Thank you!</h1>
+      <section className="checkout-success">
+        <div className="checkout-success-icon">✓</div>
+        <div className="checkout-eyebrow">Order confirmed</div>
+        <h1>Thank you for your order.</h1>
         <p>{message}</p>
-        <p>
-          Order number: <strong>{orderNumber}</strong>
+
+        <div className="checkout-order-number">
+          <span>Order number</span>
+          <strong>{orderNumber}</strong>
+        </div>
+
+        <p className="checkout-muted">
+          You can review your order details from your customer account.
         </p>
+
         <Link className="checkout-button" href="/account">
           Go to my account
+        </Link>
+        <Link className="checkout-continue-link" href="/">
+          Continue shopping
         </Link>
       </section>
     );
@@ -124,157 +153,260 @@ export default function CheckoutForm({ customerEmail, customerName }) {
 
   if (items.length === 0) {
     return (
-      <section className="checkout-card">
+      <section className="checkout-empty">
+        <div className="checkout-empty-icon">🛍</div>
         <h1>Your cart is empty</h1>
-        <p>Add products before proceeding to checkout.</p>
+        <p className="checkout-muted">
+          Add products to your cart before proceeding to checkout.
+        </p>
         <Link className="checkout-button" href="/">
-          Continue shopping
+          Explore products
         </Link>
       </section>
     );
   }
 
   return (
-    <section className="checkout-layout">
-      <div className="checkout-card">
-        <div className="eyebrow">Secure checkout</div>
+    <section className="checkout-page">
+      <header className="checkout-header">
+        <Link href="/" className="checkout-brand">
+          OnionFrys
+        </Link>
+        <div className="checkout-header-label">
+          <span className="checkout-header-dot" />
+          Customer checkout
+        </div>
+      </header>
+
+      <div className="checkout-intro">
+        <div className="checkout-eyebrow">Almost there</div>
         <h1>Complete your order</h1>
-        <p className="checkout-muted">
-          Signed in as {customerEmail}
-        </p>
-
-        <form onSubmit={handleSubmit}>
-          <h2>Shipping information</h2>
-
-          <label>
-            Full name
-            <input
-              name="full_name"
-              value={address.full_name}
-              onChange={updateAddress}
-              maxLength={100}
-              required
-            />
-          </label>
-
-          <label>
-            Phone number
-            <input
-              name="phone"
-              type="tel"
-              value={address.phone}
-              onChange={updateAddress}
-              maxLength={30}
-              required
-            />
-          </label>
-
-          <label>
-            Address
-            <input
-              name="address_line"
-              value={address.address_line}
-              onChange={updateAddress}
-              maxLength={250}
-              required
-            />
-          </label>
-
-          <label>
-            City
-            <input
-              name="city"
-              value={address.city}
-              onChange={updateAddress}
-              maxLength={100}
-              required
-            />
-          </label>
-
-          <label>
-            Country
-            <input
-              name="country"
-              value={address.country}
-              onChange={updateAddress}
-              maxLength={100}
-              required
-            />
-          </label>
-
-          <label>
-            Postal code (optional)
-            <input
-              name="postal_code"
-              value={address.postal_code}
-              onChange={updateAddress}
-              maxLength={20}
-            />
-          </label>
-
-          <h2>Coupon</h2>
-          <label>
-            Coupon code (optional)
-            <input
-              value={couponCode}
-              onChange={(event) => setCouponCode(event.target.value)}
-              maxLength={50}
-              placeholder="Enter coupon code"
-            />
-          </label>
-
-          <h2>Payment</h2>
-          <p className="checkout-muted">
-            Demo payment only. No real payment will be collected.
-          </p>
-
-          {message && (
-            <p className="checkout-message" role="alert">
-              {message}
-            </p>
-          )}
-
-          <button
-            className="checkout-button"
-            type="submit"
-            disabled={loading}
-          >
-            {loading ? "Processing..." : "Place demo order"}
-          </button>
-        </form>
+        <p>Confirm your shipping details and review your order.</p>
       </div>
 
-      <aside className="checkout-card checkout-summary">
-        <h2>Your order</h2>
-
-        {items.map((item) => (
-          <div className="checkout-item" key={item.variantId}>
-            <span>
-              {item.name || item.productName || item.title || "Product"} ×{" "}
-              {item.quantity}
-            </span>
-            <strong>
-              {formatPrice(
-                Number(item.price || 0) * Number(item.quantity || 0)
-              )}
-            </strong>
+      <div className="checkout-layout">
+        <div className="checkout-card checkout-form-card">
+          <div className="checkout-section-heading">
+            <span className="checkout-section-number">01</span>
+            <div>
+              <h2>Shipping information</h2>
+              <p>Where should we send your order?</p>
+            </div>
           </div>
-        ))}
 
-        <div className="checkout-total">
-          <span>Estimated subtotal</span>
-          <strong>{formatPrice(subtotal)}</strong>
+          <div className="checkout-account">
+            <span className="checkout-account-icon">✓</span>
+            <div>
+              <strong>Signed in</strong>
+              <span>{customerEmail}</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="checkout-fields">
+              <label className="checkout-field checkout-field-full">
+                Full name
+                <input
+                  name="full_name"
+                  value={address.full_name}
+                  onChange={updateAddress}
+                  maxLength={100}
+                  autoComplete="name"
+                  required
+                />
+              </label>
+
+              <label className="checkout-field checkout-field-full">
+                Phone number
+                <input
+                  name="phone"
+                  type="tel"
+                  value={address.phone}
+                  onChange={updateAddress}
+                  maxLength={30}
+                  autoComplete="tel"
+                  required
+                />
+              </label>
+
+              <label className="checkout-field checkout-field-full">
+                Street address
+                <input
+                  name="address_line"
+                  value={address.address_line}
+                  onChange={updateAddress}
+                  maxLength={250}
+                  autoComplete="street-address"
+                  required
+                />
+              </label>
+
+              <label className="checkout-field">
+                City
+                <input
+                  name="city"
+                  value={address.city}
+                  onChange={updateAddress}
+                  maxLength={100}
+                  autoComplete="address-level2"
+                  required
+                />
+              </label>
+
+              <label className="checkout-field">
+                Country
+                <input
+                  name="country"
+                  value={address.country}
+                  onChange={updateAddress}
+                  maxLength={100}
+                  autoComplete="country-name"
+                  required
+                />
+              </label>
+
+              <label className="checkout-field checkout-field-full">
+                Postal code <span className="checkout-optional">(optional)</span>
+                <input
+                  name="postal_code"
+                  value={address.postal_code}
+                  onChange={updateAddress}
+                  maxLength={20}
+                  autoComplete="postal-code"
+                />
+              </label>
+            </div>
+
+            <div className="checkout-divider" />
+
+            <div className="checkout-section-heading">
+              <span className="checkout-section-number">02</span>
+              <div>
+                <h2>Discount code</h2>
+                <p>Have a coupon? Enter it below.</p>
+              </div>
+            </div>
+
+            <label className="checkout-field">
+              Coupon code <span className="checkout-optional">(optional)</span>
+              <input
+                value={couponCode}
+                onChange={(event) => setCouponCode(event.target.value)}
+                maxLength={50}
+                placeholder="Enter coupon code"
+                autoCapitalize="characters"
+              />
+            </label>
+
+            <div className="checkout-divider" />
+
+            <div className="checkout-section-heading">
+              <span className="checkout-section-number">03</span>
+              <div>
+                <h2>Payment</h2>
+                <p>Complete your order using the demo checkout.</p>
+              </div>
+            </div>
+
+            <div className="checkout-payment-note">
+              <span className="checkout-payment-icon">ⓘ</span>
+              <div>
+                <strong>Demo payment</strong>
+                <p>
+                  This is a simulated transaction. No real payment will be
+                  collected.
+                </p>
+              </div>
+            </div>
+
+            {message && (
+              <p className="checkout-message" role="alert">
+                {message}
+              </p>
+            )}
+
+            <button
+              className="checkout-button"
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? "Processing your order..." : "Place order"}
+            </button>
+
+            <p className="checkout-submit-note">
+              Your final price, stock availability and coupon discount are
+              verified when you place the order.
+            </p>
+          </form>
         </div>
 
-        <p className="checkout-muted">
-          Final prices, stock and any coupon discount are calculated by the
-          database when you place the order. Shipping is currently free.
-        </p>
+        <aside className="checkout-card checkout-summary">
+          <div className="checkout-summary-heading">
+            <div>
+              <div className="checkout-eyebrow">Order summary</div>
+              <h2>Your items</h2>
+            </div>
+            <span className="checkout-item-count">
+              {items.reduce(
+                (count, item) => count + Number(item.quantity || 0),
+                0
+              )}{" "}
+              items
+            </span>
+          </div>
 
-        <Link className="checkout-back" href="/cart">
-          Back to cart
-        </Link>
-      </aside>
+          <div className="checkout-items">
+            {items.map((item) => {
+              const currency = String(item.currency || "USD").toUpperCase();
+
+              return (
+                <div className="checkout-item" key={item.variantId}>
+                  <div className="checkout-item-details">
+                    <strong>
+                      {item.name || item.productName || item.title || "Product"}
+                    </strong>
+                    <span>Quantity: {item.quantity}</span>
+                  </div>
+                  <strong className="checkout-item-price">
+                    {formatMoney(
+                      Number(item.price || 0) * Number(item.quantity || 0),
+                      currency
+                    )}
+                  </strong>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="checkout-summary-totals">
+            {Object.entries(currencyTotals).map(([currency, total]) => (
+              <div className="checkout-total-row" key={currency}>
+                <span>Estimated subtotal ({currency})</span>
+                <strong>{formatMoney(total, currency)}</strong>
+              </div>
+            ))}
+
+            <div className="checkout-shipping-row">
+              <span>Shipping</span>
+              <strong>Free</strong>
+            </div>
+          </div>
+
+          <p className="checkout-summary-note">
+            Final prices and any coupon discount are calculated by the
+            database when you place your order.
+          </p>
+
+          <Link className="checkout-back-link" href="/cart">
+            ← Back to cart
+          </Link>
+        </aside>
+      </div>
+
+      <footer className="checkout-footer">
+        <span>OnionFrys</span>
+        <span>Demo checkout · No real payment collection</span>
+      </footer>
     </section>
   );
 }
