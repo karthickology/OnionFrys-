@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format-price";
+import "./compare.css";
 
 const COMPARE_STORAGE_KEY = "onionfrys_compare_v1";
 const MAX_COMPARE_PRODUCTS = 3;
