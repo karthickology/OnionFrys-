@@ -325,3 +325,42 @@
     padding-top: 30px;
   }
 }
+
+
+
+
+/* ADD TO CART CONFIRMATION */
+.add-to-cart-area {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.add-to-cart-area > .cart-add-button {
+  margin: 0;
+  max-width: none;
+}
+
+.add-cart-confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #edf5e5;
+  border: 1px solid #d9e8c9;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.add-cart-confirmation span {
+  color: #42652b;
+  font-weight: 800;
+}
+
+.add-cart-confirmation a {
+  color: #355c24;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
