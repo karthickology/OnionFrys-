@@ -521,3 +521,155 @@
     flex-direction: column;
   }
 }
+
+
+
+
+/* Loyalty & Rewards */
+
+.loyalty-panel {
+  margin-bottom: 24px;
+}
+
+.loyalty-balance-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  margin-top: 24px;
+  border-radius: 16px;
+  background: #202820;
+  color: #ffffff;
+}
+
+.loyalty-balance-card span {
+  display: block;
+  color: #c4d2c1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.loyalty-balance-card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 42px;
+  line-height: 1.1;
+}
+
+.loyalty-balance-card p {
+  margin: 8px 0 0;
+  color: #d0d8cd;
+  font-size: 13px;
+}
+
+.loyalty-balance-icon {
+  font-size: 42px;
+  color: #d8e6a8;
+}
+
+.loyalty-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.loyalty-stats article {
+  padding: 18px;
+  border: 1px solid #e9ece7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.loyalty-stats span,
+.loyalty-transaction span {
+  display: block;
+  color: #777e75;
+  font-size: 12px;
+}
+
+.loyalty-stats strong {
+  display: block;
+  margin-top: 7px;
+  color: #202820;
+  font-size: 23px;
+}
+
+.loyalty-history {
+  margin-top: 28px;
+}
+
+.loyalty-history h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.loyalty-transaction-list {
+  display: grid;
+  gap: 0;
+}
+
+.loyalty-transaction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.loyalty-transaction > div {
+  min-width: 0;
+}
+
+.loyalty-transaction > div strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.loyalty-transaction > strong {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.loyalty-points-positive {
+  color: #287a45;
+}
+
+.loyalty-points-negative {
+  color: #bd4545;
+}
+
+.loyalty-program-note {
+  margin: 20px 0 0;
+  color: #777e75;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .loyalty-balance-card {
+    padding: 22px;
+  }
+
+  .loyalty-balance-card strong {
+    font-size: 34px;
+  }
+
+  .loyalty-stats {
+    gap: 10px;
+  }
+
+  .loyalty-stats article {
+    padding: 14px;
+  }
+
+  .loyalty-transaction {
+    align-items: flex-start;
+  }
+}
+
