@@ -200,12 +200,13 @@ export default async function AccountPage() {
                         <span className="customer-order-caption">
                           ORDER NUMBER
                         </span>
-                       <Link
-  href={`/account/orders/${order.id}`}
-  className="customer-order-number"
->
-  {order.order_number || "Order"} →
-</Link>
+
+                        <Link
+                          href={`/account/orders/${order.id}`}
+                          className="customer-order-number"
+                        >
+                          {order.order_number || "Order"} →
+                        </Link>
                       </div>
 
                       <span className={statusClass(order.status)}>
@@ -267,6 +268,13 @@ export default async function AccountPage() {
                 </p>
               </div>
             </div>
+
+            <Link
+              href="/account/wishlist"
+              className="customer-secondary-button"
+            >
+              ♡ My Wishlist
+            </Link>
 
             <Link href="/" className="customer-secondary-button">
               Back to storefront
