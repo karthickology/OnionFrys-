@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getLoyaltySummary } from "@/lib/loyalty";
 import SignOutButton from "@/components/sign-out-button";
 import "./account.css";
 
@@ -73,7 +74,7 @@ export default async function AccountPage() {
     redirect("/login?next=/account");
   }
 
-  const [profileResult, ordersResult] = await Promise.all([
+  const [profileResult, ordersResult, loyalty] = await Promise.all([
     supabase
       .from("profiles")
       .select("full_name")
@@ -94,6 +95,8 @@ export default async function AccountPage() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(50),
+
+    getLoyaltySummary(supabase, user.id),
   ]);
 
   const profile = profileResult.data;
@@ -156,6 +159,86 @@ export default async function AccountPage() {
               <strong className="customer-active-label">Active</strong>
             </div>
           </article>
+        </section>
+
+        {/* Loyalty & Rewards */}
+        <section className="customer-panel loyalty-panel">
+          <div className="customer-panel-heading">
+            <div>
+              <div className="customer-eyebrow">REWARDS PROGRAM</div>
+              <h2>Loyalty & Rewards</h2>
+              <p>Earn points when you shop with OnionFrys.</p>
+            </div>
+
+            <span className="customer-count">Customer rewards</span>
+          </div>
+
+          <div className="loyalty-balance-card">
+            <div>
+              <span>AVAILABLE POINTS</span>
+              <strong>{loyalty.balance.toLocaleString("en")}</strong>
+              <p>Your current rewards balance</p>
+            </div>
+            <div className="loyalty-balance-icon">★</div>
+          </div>
+
+          <div className="loyalty-stats">
+            <article>
+              <span>Total earned</span>
+              <strong>{loyalty.earned.toLocaleString("en")}</strong>
+            </article>
+
+            <article>
+              <span>Total redeemed</span>
+              <strong>{loyalty.redeemed.toLocaleString("en")}</strong>
+            </article>
+          </div>
+
+          <div className="loyalty-history">
+            <h3>Recent points activity</h3>
+
+            {loyalty.transactions.length === 0 ? (
+              <div className="customer-empty">
+                <h3>No rewards activity yet</h3>
+                <p>
+                  Complete a successful order to start earning points.
+                </p>
+              </div>
+            ) : (
+              <div className="loyalty-transaction-list">
+                {loyalty.transactions.map((transaction) => (
+                  <article
+                    className="loyalty-transaction"
+                    key={transaction.id}
+                  >
+                    <div>
+                      <strong>
+                        {transaction.description ||
+                          readableStatus(transaction.transaction_type)}
+                      </strong>
+                      <span>{formatDate(transaction.created_at)}</span>
+                    </div>
+
+                    <strong
+                      className={
+                        transaction.points > 0
+                          ? "loyalty-points-positive"
+                          : "loyalty-points-negative"
+                      }
+                    >
+                      {transaction.points > 0 ? "+" : ""}
+                      {transaction.points} pts
+                    </strong>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <p className="loyalty-program-note">
+            Earn 1 point for every whole currency unit spent on a successful
+            order. Redemption will be available in the next step.
+          </p>
         </section>
 
         <div className="customer-main-grid">
