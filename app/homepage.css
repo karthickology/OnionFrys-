@@ -906,3 +906,561 @@
   text-align: center;
 }
 
+
+
+
+/* =========================================
+   ONIONFRYS — MODERN GEN-Z STOREFRONT
+========================================= */
+
+.home-storefront {
+  --of-ink: #171914;
+  --of-muted: #777c70;
+  --of-lime: #c4f36b;
+  --of-cream: #f5f5ef;
+}
+
+.home-section {
+  margin-bottom: 105px;
+}
+
+.home-section-heading {
+  margin-bottom: 32px;
+}
+
+.home-section-heading h2 {
+  color: var(--of-ink);
+  font-size: clamp(34px, 4.5vw, 58px);
+  font-weight: 850;
+  letter-spacing: -3px;
+  line-height: 1.05;
+}
+
+.home-section-heading h2 span,
+.home-pick-content h2 span {
+  color: #9acb4b;
+}
+
+.home-section-heading > a {
+  padding-bottom: 5px;
+  border-bottom: 1px solid #bfc3b7;
+  transition: border-color 0.2s ease;
+}
+
+.home-section-heading > a:hover {
+  border-color: var(--of-ink);
+}
+
+/* PRODUCT CARDS */
+
+.home-product-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.home-product-card {
+  position: relative;
+}
+
+.home-product-image {
+  aspect-ratio: 4 / 5;
+  background: #f1f1eb;
+  border-radius: 3px;
+}
+
+.home-product-image img {
+  transition: transform 0.55s cubic-bezier(.2,.7,.2,1);
+}
+
+.home-product-card:hover .home-product-image img {
+  transform: scale(1.07);
+}
+
+.home-product-badge {
+  top: 14px;
+  left: 14px;
+  padding: 9px 12px;
+  background: var(--of-lime);
+  border-radius: 2px;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+}
+
+.home-product-info {
+  padding: 17px 2px;
+}
+
+.home-product-info h3 {
+  margin-bottom: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.home-product-prices {
+  font-size: 13px;
+}
+
+.home-product-quick-view {
+  right: 12px;
+  bottom: 12px;
+  padding: 12px 15px;
+  border-radius: 2px;
+  font-size: 11px;
+  letter-spacing: 0.2px;
+}
+
+/* FEATURED PRODUCT SPOTLIGHT */
+
+.home-pick-section {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  min-height: 480px;
+  margin: 0 0 100px;
+  overflow: hidden;
+  background: var(--of-cream);
+}
+
+.home-pick-image {
+  position: relative;
+  min-width: 0;
+  min-height: 420px;
+  overflow: hidden;
+  background: #e9eae1;
+}
+
+.home-pick-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.home-pick-section:hover .home-pick-image img {
+  transform: scale(1.025);
+}
+
+.home-pick-image-tag {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  padding: 11px 15px;
+  background: var(--of-lime);
+  color: var(--of-ink);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1px;
+}
+
+.home-pick-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(30px, 5vw, 75px);
+}
+
+.home-pick-content h2 {
+  margin: 0;
+  font-size: clamp(42px, 5vw, 68px);
+  line-height: 0.98;
+  letter-spacing: -4px;
+  font-weight: 850;
+}
+
+.home-pick-content > p {
+  margin: 24px 0 10px;
+  color: var(--of-muted);
+  font-size: 15px;
+}
+
+.home-pick-price {
+  margin-bottom: 25px;
+  font-size: 19px;
+  font-weight: 850;
+}
+
+.home-dark-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding: 16px 21px;
+  background: var(--of-ink);
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.home-dark-button:hover {
+  background: #526b35;
+}
+
+/* BRAND SIGNATURE STRIP */
+
+.home-brand-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px 30px;
+  margin: 0 0 100px;
+  padding: 27px 20px;
+  background: var(--of-lime);
+  color: var(--of-ink);
+  text-align: center;
+}
+
+.home-brand-strip span {
+  font-size: clamp(13px, 1.6vw, 19px);
+  font-weight: 950;
+  letter-spacing: -0.5px;
+}
+
+.home-brand-strip i {
+  font-size: 17px;
+  font-style: normal;
+}
+
+/* FIND YOUR VIBE */
+
+.home-vibe-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.home-vibe-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 220px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px;
+  overflow: hidden;
+  color: var(--of-ink);
+  text-decoration: none;
+  transition: transform 0.25s ease;
+}
+
+.home-vibe-card:hover {
+  transform: translateY(-5px);
+}
+
+.home-vibe-0 {
+  background: #d9efb9;
+}
+
+.home-vibe-1 {
+  background: #eee8dc;
+}
+
+.home-vibe-2 {
+  background: #dedfe9;
+}
+
+.home-vibe-3 {
+  background: #f1d8cf;
+}
+
+.home-vibe-number {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  opacity: 0.65;
+}
+
+.home-vibe-name {
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  font-size: clamp(21px, 2.3vw, 31px);
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1.05;
+}
+
+.home-vibe-arrow {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+/* CAMPAIGN BANNER */
+
+.home-campaign-banner {
+  position: relative;
+  display: flex;
+  min-height: 330px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin: 0 0 100px;
+  padding: clamp(30px, 6vw, 75px);
+  overflow: hidden;
+  background: var(--of-ink);
+  color: white;
+}
+
+.home-campaign-banner > div:first-child {
+  position: relative;
+  z-index: 1;
+}
+
+.home-campaign-banner > div:first-child > span {
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 2px;
+  color: var(--of-lime);
+}
+
+.home-campaign-banner h2 {
+  max-width: 650px;
+  margin: 18px 0 25px;
+  font-size: clamp(38px, 6vw, 70px);
+  font-weight: 900;
+  letter-spacing: -4px;
+  line-height: 0.98;
+}
+
+.home-campaign-banner a {
+  display: inline-flex;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--of-lime);
+  color: white;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.home-campaign-symbol {
+  flex-shrink: 0;
+  color: var(--of-lime);
+  font-size: clamp(100px, 18vw, 230px);
+  font-weight: 950;
+  letter-spacing: -20px;
+  line-height: 1;
+  transform: rotate(-12deg);
+}
+
+/* BRAND STORY */
+
+.home-story-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 390px;
+  margin: 0 0 100px;
+  padding: 65px 25px;
+  background: #edf2e6;
+  text-align: center;
+}
+
+.home-story-section h2 {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 70px);
+  font-weight: 900;
+  letter-spacing: -4px;
+  line-height: 1.03;
+}
+
+.home-story-section h2 em {
+  color: #6e9145;
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.home-story-section p {
+  max-width: 460px;
+  margin: 22px 0;
+  color: #70766a;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.home-story-section > a {
+  padding: 14px 20px;
+  background: var(--of-ink);
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+/* ONIONFRYS UNIVERSE */
+
+.home-social-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-social-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1.12;
+  overflow: hidden;
+  background: #f0f0e9;
+}
+
+.home-social-tile img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.home-social-tile:hover img {
+  transform: scale(1.07);
+}
+
+.home-social-tile > span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 30px 13px 13px;
+  background: linear-gradient(transparent, rgba(0,0,0,.7));
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 1024px) {
+  .home-vibe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-pick-section {
+    grid-template-columns: 1fr 0.9fr;
+  }
+
+  .home-social-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .home-section {
+    margin-bottom: 70px;
+  }
+
+  .home-section-heading h2 {
+    font-size: clamp(32px, 8vw, 44px);
+    letter-spacing: -2px;
+  }
+
+  .home-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .home-pick-section {
+    grid-template-columns: 1fr;
+    margin-bottom: 70px;
+  }
+
+  .home-pick-image {
+    min-height: 0;
+    aspect-ratio: 1.1 / 1;
+  }
+
+  .home-pick-image img {
+    min-height: 0;
+  }
+
+  .home-pick-content {
+    padding: 35px 25px;
+  }
+
+  .home-pick-content h2 {
+    font-size: clamp(44px, 11vw, 60px);
+  }
+
+  .home-brand-strip {
+    gap: 13px 18px;
+    margin-bottom: 70px;
+    padding: 22px 12px;
+  }
+
+  .home-vibe-grid {
+    gap: 10px;
+  }
+
+  .home-vibe-card {
+    min-height: 160px;
+    padding: 16px;
+  }
+
+  .home-vibe-name {
+    font-size: 22px;
+  }
+
+  .home-campaign-banner {
+    min-height: 280px;
+    margin-bottom: 70px;
+    padding: 35px 25px;
+  }
+
+  .home-campaign-banner h2 {
+    font-size: clamp(37px, 9vw, 52px);
+    letter-spacing: -2.5px;
+  }
+
+  .home-campaign-symbol {
+    font-size: 95px;
+    letter-spacing: -10px;
+  }
+
+  .home-story-section {
+    min-height: 320px;
+    margin-bottom: 70px;
+    padding: 45px 20px;
+  }
+
+  .home-story-section h2 {
+    font-size: clamp(38px, 9vw, 54px);
+    letter-spacing: -2px;
+  }
+
+  .home-social-grid {
+    gap: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .home-vibe-card {
+    min-height: 135px;
+    padding: 13px;
+  }
+
+  .home-vibe-name {
+    font-size: 19px;
+  }
+
+  .home-campaign-banner {
+    min-height: 250px;
+  }
+
+  .home-campaign-symbol {
+    font-size: 70px;
+  }
+
+  .home-social-tile > span {
+    font-size: 10px;
+  }
+}
+
