@@ -8,24 +8,33 @@ import "./account.css";
 export const dynamic = "force-dynamic";
 
 function formatMoney(amount, currency = "USD") {
+  const value = Number(amount || 0);
+  const safeCurrency = currency || "USD";
+
   try {
     return new Intl.NumberFormat("en", {
       style: "currency",
-      currency: currency || "USD",
-    }).format(Number(amount || 0));
+      currency: safeCurrency,
+    }).format(value);
   } catch {
-    return `${Number(amount || 0).toFixed(2)} ${currency || "USD"}`;
+    return `${value.toFixed(2)} ${safeCurrency}`;
   }
 }
 
 function formatDate(value) {
   if (!value) return "Date unavailable";
 
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
+
   return new Intl.DateTimeFormat("en", {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 function readableStatus(status) {
@@ -51,46 +60,57 @@ function statusClass(status) {
 export default async function AccountPage() {
   const supabase = await createClient();
 
-  if (!supabase) redirect("/login");
+  if (!supabase) {
+    redirect("/login");
+  }
 
   const {
     data: { user },
-    error,
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (error || !user) redirect("/login?next=/account");
-
-  const [{ data: profile }, { data: orders, error: ordersError }] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle(),
-
-      supabase
-        .from("orders")
-        .select(`
-          id,
-          order_number,
-          status,
-          payment_status,
-          currency,
-          total,
-          created_at
-        `)
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(50),
-    ]);
-
-  if (ordersError) {
-    console.error("Customer order history error:", ordersError.message);
+  if (authError || !user) {
+    redirect("/login?next=/account");
   }
 
-  const customerOrders = orders || [];
-  const displayName =
-    profile?.full_name || user.user_metadata?.full_name || "Customer";
+  const [profileResult, ordersResult] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle(),
+
+    supabase
+      .from("orders")
+      .select(`
+        id,
+        order_number,
+        status,
+        payment_status,
+        currency,
+        total,
+        created_at
+      `)
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  ]);
+
+  const profile = profileResult.data;
+  const customerOrders = ordersResult.data || [];
+
+  if (ordersResult.error) {
+    console.error(
+      "Customer order history error:",
+      ordersResult.error.message
+    );
+  }
+
+  const displayName = String(
+    profile?.full_name ||
+    user.user_metadata?.full_name ||
+    "Customer"
+  );
 
   return (
     <main className="customer-dashboard">
@@ -146,12 +166,13 @@ export default async function AccountPage() {
                 <h2>Order history</h2>
                 <p>Your recent orders and their current status.</p>
               </div>
+
               <span className="customer-count">
                 {customerOrders.length} orders
               </span>
             </div>
 
-            {ordersError ? (
+            {ordersResult.error ? (
               <div className="customer-empty">
                 <h3>Unable to load orders</h3>
                 <p>Please refresh the page to try again.</p>
@@ -170,14 +191,17 @@ export default async function AccountPage() {
             ) : (
               <div className="customer-order-list">
                 {customerOrders.map((order) => (
-                  <article className="customer-order-card" key={order.id}>
+                  <article
+                    className="customer-order-card"
+                    key={order.id}
+                  >
                     <div className="customer-order-top">
                       <div>
                         <span className="customer-order-caption">
                           ORDER NUMBER
                         </span>
                         <strong className="customer-order-number">
-                          {order.order_number}
+                          {order.order_number || "Order"}
                         </strong>
                       </div>
 
@@ -226,14 +250,18 @@ export default async function AccountPage() {
 
             <div className="customer-profile-field">
               <span>Email address</span>
-              <strong className="customer-email">{user.email}</strong>
+              <strong className="customer-email">
+                {user.email || "Not available"}
+              </strong>
             </div>
 
             <div className="customer-profile-security">
               <span className="customer-security-icon">✓</span>
               <div>
                 <strong>Signed in securely</strong>
-                <p>Your account is protected by Supabase authentication.</p>
+                <p>
+                  Your account is protected by Supabase authentication.
+                </p>
               </div>
             </div>
 
