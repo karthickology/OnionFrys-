@@ -183,3 +183,145 @@
   .product-detail-info > .cart-add-button { max-width: none; }
   .catalog-footer { padding: 22px 5vw; flex-direction: column; }
 }
+
+
+
+/* PRODUCT PAGE UX */
+.product-detail-image {
+  position: relative;
+  min-height: 480px;
+  aspect-ratio: 1 / 1;
+}
+
+.product-detail-image img {
+  object-position: center;
+}
+
+.product-detail-benefits {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+}
+
+.product-detail-benefits > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7df;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.product-detail-benefits span {
+  color: #6c9e38;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.product-detail-benefits p {
+  margin: 0;
+  color: #454b41;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.product-stock-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-top: 1px solid #e5e7df;
+  border-bottom: 1px solid #e5e7df;
+  margin: 18px 0 4px;
+}
+
+.product-stock-panel .product-stock {
+  margin-top: 0;
+}
+
+.product-stock.unavailable {
+  color: #a33e32;
+}
+
+.product-stock.unavailable span {
+  background: #c15b48;
+}
+
+.product-sku {
+  color: #858b80;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.product-detail-info > .cart-add-button {
+  max-width: none;
+  min-height: 54px;
+  margin: 18px 0;
+  font-size: 13px;
+}
+
+.product-detail-trust {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 22px;
+}
+
+.product-detail-trust > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.product-detail-trust span {
+  color: #6c9e38;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.product-detail-trust p {
+  margin: 0;
+  color: #73796f;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.related-products-section {
+  margin-top: 90px;
+  padding-top: 42px;
+  border-top: 1px solid #e5e7df;
+}
+
+.related-products-heading {
+  margin-bottom: 26px;
+}
+
+.related-products-heading h2 {
+  margin: 10px 0 8px;
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -1.8px;
+}
+
+.related-products-heading p {
+  margin: 0;
+  color: #73796f;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .product-detail-image {
+    min-height: 290px;
+  }
+
+  .product-detail-benefits > div {
+    padding: 11px;
+  }
+
+  .related-products-section {
+    margin-top: 56px;
+    padding-top: 30px;
+  }
+}
