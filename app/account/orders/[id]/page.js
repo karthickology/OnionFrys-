@@ -8,14 +8,15 @@ export const dynamic = "force-dynamic";
 
 function formatMoney(amount, currency = "USD") {
   const value = Number(amount || 0);
+  const safeCurrency = currency || "USD";
 
   try {
     return new Intl.NumberFormat("en", {
       style: "currency",
-      currency: currency || "USD",
+      currency: safeCurrency,
     }).format(value);
   } catch {
-    return `${value.toFixed(2)} ${currency || "USD"}`;
+    return `${value.toFixed(2)} ${safeCurrency}`;
   }
 }
 
@@ -24,7 +25,9 @@ function formatDate(value) {
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
 
   return new Intl.DateTimeFormat("en", {
     day: "numeric",
@@ -60,7 +63,9 @@ export default async function OrderDetailsPage({ params }) {
 
   const supabase = await createClient();
 
-  if (!supabase) redirect("/login");
+  if (!supabase) {
+    redirect("/login");
+  }
 
   const {
     data: { user },
@@ -76,6 +81,7 @@ export default async function OrderDetailsPage({ params }) {
     .select(`
       id,
       order_number,
+      customer_name,
       status,
       payment_status,
       payment_method,
@@ -105,7 +111,9 @@ export default async function OrderDetailsPage({ params }) {
     throw new Error("Unable to load order details.");
   }
 
-  if (!order) notFound();
+  if (!order) {
+    notFound();
+  }
 
   const address = order.shipping_address || {};
   const items = order.order_items || [];
@@ -136,7 +144,9 @@ export default async function OrderDetailsPage({ params }) {
             <p>Placed on {formatDate(order.created_at)}</p>
           </div>
 
-          <span className={`order-details-status ${getStatusClass(order.status)}`}>
+          <span
+            className={`order-details-status ${getStatusClass(order.status)}`}
+          >
             {readableStatus(order.status)}
           </span>
         </section>
@@ -158,13 +168,19 @@ export default async function OrderDetailsPage({ params }) {
               ) : (
                 <div className="order-details-items">
                   {items.map((item) => (
-                    <article className="order-details-item" key={item.id}>
+                    <article
+                      className="order-details-item"
+                      key={item.id}
+                    >
                       <div className="order-item-placeholder">▧</div>
 
                       <div className="order-item-description">
                         <strong>{item.product_name || "Product"}</strong>
                         <span>SKU: {item.sku || "N/A"}</span>
                         <span>Quantity: {item.quantity}</span>
+                        <span>
+                          Unit price: {formatMoney(item.unit_price, order.currency)}
+                        </span>
                       </div>
 
                       <strong className="order-item-price">
@@ -180,16 +196,29 @@ export default async function OrderDetailsPage({ params }) {
               <h2>Shipping information</h2>
 
               <div className="order-shipping-address">
-                <strong>{address.full_name || order.customer_name || "Customer"}</strong>
-                {address.address_line1 && <span>{address.address_line1}</span>}
-                {address.address_line2 && <span>{address.address_line2}</span>}
+                <strong>
+                  {address.full_name || order.customer_name || "Customer"}
+                </strong>
+
+                {address.address_line1 && (
+                  <span>{address.address_line1}</span>
+                )}
+
+                {address.address_line2 && (
+                  <span>{address.address_line2}</span>
+                )}
+
                 <span>
                   {[address.city, address.state, address.postal_code]
                     .filter(Boolean)
                     .join(", ")}
                 </span>
+
                 {address.country && <span>{address.country}</span>}
-                {address.phone && <span>Phone: {address.phone}</span>}
+
+                {address.phone && (
+                  <span>Phone: {address.phone}</span>
+                )}
               </div>
             </section>
           </div>
@@ -214,7 +243,9 @@ export default async function OrderDetailsPage({ params }) {
 
               <div className="order-summary-row">
                 <span>Subtotal</span>
-                <strong>{formatMoney(order.subtotal, order.currency)}</strong>
+                <strong>
+                  {formatMoney(order.subtotal, order.currency)}
+                </strong>
               </div>
 
               <div className="order-summary-row">
@@ -232,12 +263,16 @@ export default async function OrderDetailsPage({ params }) {
 
               <div className="order-summary-row">
                 <span>Shipping</span>
-                <strong>{formatMoney(order.shipping_total, order.currency)}</strong>
+                <strong>
+                  {formatMoney(order.shipping_total, order.currency)}
+                </strong>
               </div>
 
               <div className="order-summary-total">
-                <span>Total paid</span>
-                <strong>{formatMoney(order.total, order.currency)}</strong>
+                <span>Order total</span>
+                <strong>
+                  {formatMoney(order.total, order.currency)}
+                </strong>
               </div>
             </section>
           </aside>
