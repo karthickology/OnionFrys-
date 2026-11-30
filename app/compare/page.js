@@ -33,13 +33,16 @@ export default function ComparePage() {
         const products = result.products || [];
 
         const validIds = Array.isArray(saved)
-          ? saved.filter((id) =>
-              products.some((product) => product.id === id)
-            ).slice(0, MAX_COMPARE_PRODUCTS)
+          ? saved
+              .filter((id) =>
+                products.some((product) => product.id === id)
+              )
+              .slice(0, MAX_COMPARE_PRODUCTS)
           : [];
 
         setAllProducts(products);
         setSelectedIds(validIds);
+
         localStorage.setItem(
           COMPARE_STORAGE_KEY,
           JSON.stringify(validIds)
@@ -56,34 +59,34 @@ export default function ComparePage() {
   }, []);
 
   const selectedProducts = selectedIds
-    .map((id) => allProducts.find((product) => product.id === id))
+    .map((id) =>
+      allProducts.find((product) => product.id === id)
+    )
     .filter(Boolean);
 
   function toggleProduct(productId) {
     setShowComparison(false);
     setMessage("");
 
-    setSelectedIds((current) => {
-      let updated;
+    let updated;
 
-      if (current.includes(productId)) {
-        updated = current.filter((id) => id !== productId);
-      } else {
-        if (current.length >= MAX_COMPARE_PRODUCTS) {
-          setMessage("You can compare up to 3 products at a time.");
-          return current;
-        }
-
-        updated = [...current, productId];
+    if (selectedIds.includes(productId)) {
+      updated = selectedIds.filter((id) => id !== productId);
+    } else {
+      if (selectedIds.length >= MAX_COMPARE_PRODUCTS) {
+        setMessage("You can compare up to 3 products at a time.");
+        return;
       }
 
-      localStorage.setItem(
-        COMPARE_STORAGE_KEY,
-        JSON.stringify(updated)
-      );
+      updated = [...selectedIds, productId];
+    }
 
-      return updated;
-    });
+    setSelectedIds(updated);
+
+    localStorage.setItem(
+      COMPARE_STORAGE_KEY,
+      JSON.stringify(updated)
+    );
   }
 
   function clearSelection() {
@@ -134,13 +137,14 @@ export default function ComparePage() {
         </div>
 
         <h1>
-          Compare products.<br />
+          Compare products.
+          <br />
           <em>Choose better.</em>
         </h1>
 
         <p>
-          Select up to three products and compare their details
-          side by side.
+          Find the right product by comparing features, prices
+          and availability in one place.
         </p>
       </section>
 
@@ -154,19 +158,21 @@ export default function ComparePage() {
         <section className="compare-selection">
           <div className="compare-section-heading">
             <div>
-              <h2>Select products</h2>
-              <p>Choose at least two products to get started.</p>
+              <h2>Choose your products</h2>
+              <p>Select at least two products to compare.</p>
             </div>
 
             <span className="compare-count">
-              {selectedIds.length} / {MAX_COMPARE_PRODUCTS} selected
+              {selectedIds.length} of {MAX_COMPARE_PRODUCTS} selected
             </span>
           </div>
 
           {allProducts.length === 0 ? (
             <div className="compare-empty">
               <h2>No published products available</h2>
-              <p>Publish products in your admin panel to compare them.</p>
+              <p>
+                Publish products in your admin panel to compare them.
+              </p>
               <Link href="/products">Browse catalogue</Link>
             </div>
           ) : (
@@ -184,19 +190,6 @@ export default function ComparePage() {
                       selected ? "is-selected" : ""
                     }`}
                   >
-                    <button
-                      type="button"
-                      className="compare-select-toggle"
-                      onClick={() => toggleProduct(product.id)}
-                      disabled={disabled}
-                      aria-pressed={selected}
-                    >
-                      <span className="compare-checkbox">
-                        {selected ? "✓" : ""}
-                      </span>
-                      {selected ? "Selected" : "Select"}
-                    </button>
-
                     <Link
                       href={`/products/${product.slug}`}
                       className="compare-select-image"
@@ -213,21 +206,28 @@ export default function ComparePage() {
 
                     <div className="compare-select-info">
                       <span className="compare-category">
-                        {product.categoryNames?.join(" · ") || "OnionFrys"}
+                        {product.categoryNames?.join(" · ") ||
+                          "OnionFrys"}
                       </span>
 
                       <h3>{product.name}</h3>
 
-                      <strong>
+                      <strong className="compare-select-price">
                         {formatPrice(product.price, product.currency)}
                       </strong>
 
-                      <Link
-                        href={`/products/${product.slug}`}
-                        className="compare-product-link"
+                      <button
+                        type="button"
+                        className="compare-select-toggle"
+                        onClick={() => toggleProduct(product.id)}
+                        disabled={disabled}
+                        aria-pressed={selected}
                       >
-                        View product →
-                      </Link>
+                        <span className="compare-checkbox">
+                          {selected ? "✓" : "+"}
+                        </span>
+                        {selected ? "Selected" : "Add to comparison"}
+                      </button>
                     </div>
                   </article>
                 );
@@ -236,31 +236,41 @@ export default function ComparePage() {
           )}
 
           <div className="compare-selection-footer">
-            <button
-              type="button"
-              className="compare-clear-button"
-              onClick={clearSelection}
-              disabled={selectedIds.length === 0}
-            >
-              Clear selection
-            </button>
+            <p>
+              {selectedIds.length === 0
+                ? "Select products to begin."
+                : `${selectedIds.length} product${selectedIds.length === 1 ? "" : "s"} selected`}
+            </p>
 
-            <button
-              type="button"
-              className="compare-primary-button"
-              onClick={startComparison}
-              disabled={selectedIds.length < 2}
-            >
-              Compare selected ({selectedIds.length}) →
-            </button>
+            <div className="compare-selection-actions">
+              <button
+                type="button"
+                className="compare-clear-button"
+                onClick={clearSelection}
+                disabled={selectedIds.length === 0}
+              >
+                Clear selection
+              </button>
+
+              <button
+                type="button"
+                className="compare-primary-button"
+                onClick={startComparison}
+                disabled={selectedIds.length < 2}
+              >
+                Compare selected →
+              </button>
+            </div>
           </div>
         </section>
       ) : (
         <section className="compare-content">
           <div className="compare-section-heading">
             <div>
-              <h2>Your comparison</h2>
-              <p>Review your selected products side by side.</p>
+              <h2>Product comparison</h2>
+              <p>
+                Review your selected products side by side.
+              </p>
             </div>
 
             <button
@@ -272,98 +282,131 @@ export default function ComparePage() {
             </button>
           </div>
 
-          <div className="compare-table-wrap">
-            <table className="compare-table">
-              <tbody>
-                <tr>
-                  <th>Product</th>
-                  {selectedProducts.map((product) => (
-                    <td key={product.id}>
-                      <div className="compare-product">
-                        {product.image?.url ? (
-                          <img
-                            src={product.image.url}
-                            alt={product.image.alt || product.name}
-                          />
-                        ) : (
-                          <div className="compare-image-placeholder">
-                            🛍️
-                          </div>
+          <div className="compare-product-grid">
+            {selectedProducts.map((product) => (
+              <article
+                className="compare-product-card"
+                key={product.id}
+              >
+                <Link
+                  href={`/products/${product.slug}`}
+                  className="compare-product-image"
+                >
+                  {product.image?.url ? (
+                    <img
+                      src={product.image.url}
+                      alt={product.image.alt || product.name}
+                    />
+                  ) : (
+                    <span>🛍️</span>
+                  )}
+                </Link>
+
+                <div className="compare-product-card-body">
+                  <span className="compare-category">
+                    {product.categoryNames?.join(" · ") ||
+                      "OnionFrys"}
+                  </span>
+
+                  <h3>{product.name}</h3>
+
+                  <strong className="compare-product-price">
+                    {formatPrice(product.price, product.currency)}
+                  </strong>
+
+                  {product.compare_at_price &&
+                    Number(product.compare_at_price) >
+                      Number(product.price) && (
+                      <del className="compare-original-price">
+                        {formatPrice(
+                          product.compare_at_price,
+                          product.currency
                         )}
+                      </del>
+                    )}
 
-                        <h3>{product.name}</h3>
+                  <Link
+                    href={`/products/${product.slug}`}
+                    className="compare-view-link"
+                  >
+                    View product →
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
 
-                        <Link href={`/products/${product.slug}`}>
-                          View product →
-                        </Link>
-                      </div>
-                    </td>
-                  ))}
-                </tr>
+          <section className="compare-specs-section">
+            <div className="compare-specs-heading">
+              <span>PRODUCT DETAILS</span>
+              <h3>Compare specifications</h3>
+            </div>
 
-                <tr>
-                  <th>Price</th>
-                  {selectedProducts.map((product) => (
-                    <td key={product.id}>
-                      <strong>
-                        {formatPrice(product.price, product.currency)}
-                      </strong>
-                      {product.compare_at_price &&
-                        Number(product.compare_at_price) >
-                          Number(product.price) && (
-                          <del>
-                            {formatPrice(
-                              product.compare_at_price,
-                              product.currency
-                            )}
-                          </del>
-                        )}
-                    </td>
-                  ))}
-                </tr>
+            <div className="compare-specs">
+              <div className="compare-spec-row">
+                <div className="compare-spec-label">Price</div>
+                {selectedProducts.map((product) => (
+                  <div className="compare-spec-value" key={product.id}>
+                    <strong>
+                      {formatPrice(product.price, product.currency)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
 
-                <tr>
-                  <th>Category</th>
-                  {selectedProducts.map((product) => (
-                    <td key={product.id}>
-                      {product.categoryNames?.join(", ") || "Uncategorised"}
-                    </td>
-                  ))}
-                </tr>
+              <div className="compare-spec-row">
+                <div className="compare-spec-label">Category</div>
+                {selectedProducts.map((product) => (
+                  <div className="compare-spec-value" key={product.id}>
+                    {product.categoryNames?.join(", ") ||
+                      "Uncategorised"}
+                  </div>
+                ))}
+              </div>
 
-                <tr>
-                  <th>Description</th>
-                  {selectedProducts.map((product) => (
-                    <td key={product.id}>
-                      {product.description || "No description available."}
-                    </td>
-                  ))}
-                </tr>
-
-                <tr>
-                  <th>Availability</th>
-                  {selectedProducts.map((product) => (
-                    <td key={product.id}>
+              <div className="compare-spec-row">
+                <div className="compare-spec-label">Availability</div>
+                {selectedProducts.map((product) => (
+                  <div className="compare-spec-value" key={product.id}>
+                    <span
+                      className={`compare-stock ${
+                        product.stock === null
+                          ? "is-unknown"
+                          : Number(product.stock) > 0
+                            ? "is-available"
+                            : "is-unavailable"
+                      }`}
+                    >
                       {product.stock === null
                         ? "Not specified"
                         : Number(product.stock) > 0
                           ? `In stock (${product.stock})`
                           : "Out of stock"}
-                    </td>
-                  ))}
-                </tr>
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-                <tr>
-                  <th>Featured</th>
-                  {selectedProducts.map((product) => (
-                    <td key={product.id}>
-                      {product.is_featured ? "Yes" : "No"}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
+              <div className="compare-spec-row">
+                <div className="compare-spec-label">Featured</div>
+                {selectedProducts.map((product) => (
+                  <div className="compare-spec-value" key={product.id}>
+                    {product.is_featured ? "Yes" : "No"}
+                  </div>
+                ))}
+              </div>
+
+              <div className="compare-spec-row compare-description-row">
+                <div className="compare-spec-label">Description</div>
+                {selectedProducts.map((product) => (
+                  <div className="compare-spec-value" key={product.id}>
+                    {product.description ||
+                      "No description available."}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
         </section>
       )}
 
