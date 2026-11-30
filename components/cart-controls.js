@@ -45,24 +45,32 @@ export function AddToCartButton({ product, className = "" }) {
     });
 
     setAdded(true);
-    window.setTimeout(() => setAdded(false), 1400);
   }
 
   return (
-    <button
-      type="button"
-      className={`cart-add-button ${className}`}
-      onClick={handleAdd}
-      disabled={!canAdd}
-    >
-      {!product?.variantId
-        ? "Unavailable"
-        : Number(product?.stock) <= 0
-          ? "Out of stock"
-          : added
-            ? "Added to cart"
-            : "Add to cart"}
-    </button>
+    <div className="add-to-cart-area">
+      <button
+        type="button"
+        className={`cart-add-button ${className}`}
+        onClick={handleAdd}
+        disabled={!canAdd}
+      >
+        {!product?.variantId
+          ? "Unavailable"
+          : Number(product?.stock) <= 0
+            ? "Out of stock"
+            : added
+              ? "Added to cart ✓"
+              : "Add to cart"}
+      </button>
+
+      {added && (
+        <div className="add-cart-confirmation">
+          <span>✓ Added to your cart</span>
+          <Link href="/cart">View cart →</Link>
+        </div>
+      )}
+    </div>
   );
 }
 
