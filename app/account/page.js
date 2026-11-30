@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SignOutButton from "@/components/sign-out-button";
+import "./account.css";
 
 export const dynamic = "force-dynamic";
 
@@ -27,18 +28,24 @@ function formatDate(value) {
   }).format(new Date(value));
 }
 
+function readableStatus(status) {
+  return String(status || "processing")
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 function statusClass(status) {
   const value = String(status || "").toLowerCase();
 
   if (["completed", "delivered", "paid"].includes(value)) {
-    return "account-status success";
+    return "account-status account-status-success";
   }
 
   if (["cancelled", "failed", "refunded"].includes(value)) {
-    return "account-status danger";
+    return "account-status account-status-danger";
   }
 
-  return "account-status pending";
+  return "account-status account-status-pending";
 }
 
 export default async function AccountPage() {
@@ -51,9 +58,7 @@ export default async function AccountPage() {
     error,
   } = await supabase.auth.getUser();
 
-  if (error || !user) {
-    redirect("/login?next=/account");
-  }
+  if (error || !user) redirect("/login?next=/account");
 
   const [{ data: profile }, { data: orders, error: ordersError }] =
     await Promise.all([
@@ -84,96 +89,165 @@ export default async function AccountPage() {
   }
 
   const customerOrders = orders || [];
+  const displayName =
+    profile?.full_name || user.user_metadata?.full_name || "Customer";
 
   return (
-    <main className="auth-shell account-shell">
-      <header className="account-top">
-        <Link className="brand" href="/">
+    <main className="customer-dashboard">
+      <header className="customer-header">
+        <Link href="/" className="customer-brand">
           onion<span>frys.</span>
         </Link>
-        <SignOutButton />
+
+        <nav className="customer-header-actions">
+          <Link href="/" className="customer-store-link">
+            Continue shopping
+          </Link>
+          <SignOutButton />
+        </nav>
       </header>
 
-      <section className="auth-card account-card">
-        <div className="eyebrow">Customer space</div>
-        <h1>My account</h1>
-        <p className="muted">
-          Manage your account and keep track of your orders.
-        </p>
-
-        <div className="account-detail">
-          <span>Email</span>
-          <strong>{user.email}</strong>
-        </div>
-
-        <div className="account-detail">
-          <span>Name</span>
-          <strong>
-            {profile?.full_name || user.user_metadata?.full_name || "Not added yet"}
-          </strong>
-        </div>
-
-        <div className="account-orders-heading">
+      <div className="customer-content">
+        <section className="customer-welcome">
           <div>
-            <div className="eyebrow">Your purchases</div>
-            <h2>Order history</h2>
+            <div className="customer-eyebrow">CUSTOMER ACCOUNT</div>
+            <h1>Welcome back, {displayName}</h1>
+            <p>Manage your account and keep track of your purchases.</p>
           </div>
-          <span className="account-order-count">
-            {customerOrders.length} orders
-          </span>
-        </div>
 
-        {ordersError ? (
-          <p className="account-empty">
-            We couldn't load your orders right now. Please refresh the page.
-          </p>
-        ) : customerOrders.length === 0 ? (
-          <div className="account-empty">
-            <h3>No orders yet</h3>
-            <p>Your purchases will appear here after you place an order.</p>
-            <Link className="button secondary" href="/">
-              Explore products
+          <div className="customer-avatar">
+            {displayName.charAt(0).toUpperCase()}
+          </div>
+        </section>
+
+        <section className="customer-overview">
+          <article className="customer-overview-card">
+            <div className="customer-overview-icon">▤</div>
+            <div>
+              <span>Total orders</span>
+              <strong>{customerOrders.length}</strong>
+            </div>
+          </article>
+
+          <article className="customer-overview-card">
+            <div className="customer-overview-icon">✓</div>
+            <div>
+              <span>Account status</span>
+              <strong className="customer-active-label">Active</strong>
+            </div>
+          </article>
+        </section>
+
+        <div className="customer-main-grid">
+          <section className="customer-panel customer-orders-panel">
+            <div className="customer-panel-heading">
+              <div>
+                <div className="customer-eyebrow">PURCHASES</div>
+                <h2>Order history</h2>
+                <p>Your recent orders and their current status.</p>
+              </div>
+              <span className="customer-count">
+                {customerOrders.length} orders
+              </span>
+            </div>
+
+            {ordersError ? (
+              <div className="customer-empty">
+                <h3>Unable to load orders</h3>
+                <p>Please refresh the page to try again.</p>
+              </div>
+            ) : customerOrders.length === 0 ? (
+              <div className="customer-empty">
+                <div className="customer-empty-icon">🛍</div>
+                <h3>No orders yet</h3>
+                <p>
+                  When you place your first order, it will appear here.
+                </p>
+                <Link href="/" className="customer-primary-button">
+                  Explore products
+                </Link>
+              </div>
+            ) : (
+              <div className="customer-order-list">
+                {customerOrders.map((order) => (
+                  <article className="customer-order-card" key={order.id}>
+                    <div className="customer-order-top">
+                      <div>
+                        <span className="customer-order-caption">
+                          ORDER NUMBER
+                        </span>
+                        <strong className="customer-order-number">
+                          {order.order_number}
+                        </strong>
+                      </div>
+
+                      <span className={statusClass(order.status)}>
+                        {readableStatus(order.status)}
+                      </span>
+                    </div>
+
+                    <div className="customer-order-bottom">
+                      <div className="customer-order-info">
+                        <span>Order date</span>
+                        <strong>{formatDate(order.created_at)}</strong>
+                      </div>
+
+                      <div className="customer-order-info">
+                        <span>Payment</span>
+                        <strong>
+                          {readableStatus(order.payment_status)}
+                        </strong>
+                      </div>
+
+                      <div className="customer-order-total">
+                        <span>Order total</span>
+                        <strong>
+                          {formatMoney(order.total, order.currency)}
+                        </strong>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <aside className="customer-panel customer-profile-panel">
+            <div className="customer-eyebrow">YOUR DETAILS</div>
+            <h2>Account information</h2>
+            <p className="customer-profile-description">
+              Your registered customer details.
+            </p>
+
+            <div className="customer-profile-field">
+              <span>Full name</span>
+              <strong>{displayName}</strong>
+            </div>
+
+            <div className="customer-profile-field">
+              <span>Email address</span>
+              <strong className="customer-email">{user.email}</strong>
+            </div>
+
+            <div className="customer-profile-security">
+              <span className="customer-security-icon">✓</span>
+              <div>
+                <strong>Signed in securely</strong>
+                <p>Your account is protected by Supabase authentication.</p>
+              </div>
+            </div>
+
+            <Link href="/" className="customer-secondary-button">
+              Back to storefront
             </Link>
-          </div>
-        ) : (
-          <div className="account-order-list">
-            {customerOrders.map((order) => (
-              <article className="account-order" key={order.id}>
-                <div className="account-order-main">
-                  <div>
-                    <span className="account-order-label">Order number</span>
-                    <strong>{order.order_number}</strong>
-                  </div>
+          </aside>
+        </div>
+      </div>
 
-                  <span className={statusClass(order.status)}>
-                    {order.status || "Processing"}
-                  </span>
-                </div>
-
-                <div className="account-order-meta">
-                  <span>{formatDate(order.created_at)}</span>
-                  <span>
-                    Payment: {order.payment_status || "Pending"}
-                  </span>
-                </div>
-
-                <div className="account-order-bottom">
-                  <strong>
-                    {formatMoney(order.total, order.currency)}
-                  </strong>
-                  <span className="account-order-reference">
-                    Order recorded
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        <Link className="button secondary account-home-link" href="/">
-          Back to home
-        </Link>
-      </section>
+      <footer className="customer-footer">
+        <span>onion<span>frys.</span></span>
+        <span>Customer account</span>
+      </footer>
     </main>
   );
 }
