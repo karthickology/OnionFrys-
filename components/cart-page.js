@@ -32,28 +32,35 @@ export default function CartPage() {
     };
   }, []);
 
-  const subtotal = useMemo(
-    () =>
-      items.reduce(
-        (sum, item) =>
-          sum +
-          Number(item.price || 0) *
-            Number(item.quantity || 0),
-        0
-      ),
-    [items]
-  );
+  const currencyTotals = useMemo(() => {
+    return items.reduce((totals, item) => {
+      const currency = item.currency || "USD";
+
+      totals[currency] =
+        (totals[currency] || 0) +
+        Number(item.price || 0) *
+          Number(item.quantity || 0);
+
+      return totals;
+    }, {});
+  }, [items]);
 
   function changeQuantity(item, value) {
+    const stock = Number(item.stock);
+    const maxStock =
+      Number.isFinite(stock) && stock > 0 ? stock : 1;
+
     const quantity = Math.max(
       1,
-      Math.min(
-        Number(value) || 1,
-        Number(item.stock) || 1
-      )
+      Math.min(Math.floor(Number(value) || 1), maxStock)
     );
 
     updateCartItem(item.variantId, quantity);
+    setItems(readCart());
+  }
+
+  function removeItem(item) {
+    removeCartItem(item.variantId);
     setItems(readCart());
   }
 
@@ -61,23 +68,46 @@ export default function CartPage() {
     <main className="cart-page">
       <div className="cart-topbar">
         <Link href="/products">← Continue shopping</Link>
-        <Link href="/">OnionFrys</Link>
+        <Link href="/" className="cart-brand">
+          onion<span>frys.</span>
+        </Link>
       </div>
 
-      <h1>Your cart</h1>
+      <div className="cart-heading">
+        <div>
+          <span className="cart-eyebrow">YOUR SELECTION</span>
+          <h1>Your cart.</h1>
+        </div>
+        {ready && items.length > 0 && (
+          <span className="cart-item-count">
+            {items.reduce(
+              (sum, item) => sum + Number(item.quantity || 0),
+              0
+            )}{" "}
+            items
+          </span>
+        )}
+      </div>
 
       {!ready ? (
         <p>Loading cart…</p>
       ) : items.length === 0 ? (
         <section className="cart-empty">
-          <p>Your cart is empty.</p>
+          <div className="cart-empty-icon">🛍️</div>
+          <h2>Your cart is empty.</h2>
+          <p>Discover something worth adding.</p>
           <Link href="/products" className="cart-primary-link">
-            Browse products
+            Explore products
           </Link>
         </section>
       ) : (
         <div className="cart-layout">
           <section className="cart-items">
+            <div className="cart-section-heading">
+              <h2>Shopping bag</h2>
+              <span>{items.length} products</span>
+            </div>
+
             {items.map((item) => (
               <article
                 className="cart-item"
@@ -89,11 +119,16 @@ export default function CartPage() {
                     alt={item.imageAlt || item.name}
                   />
                 ) : (
-                  <div className="cart-image-placeholder" />
+                  <div className="cart-image-placeholder">
+                    🛍️
+                  </div>
                 )}
 
                 <div className="cart-item-info">
-                  <Link href={`/products/${item.slug}`}>
+                  <Link
+                    href={`/products/${item.slug}`}
+                    className="cart-item-name"
+                  >
                     {item.name}
                   </Link>
 
@@ -103,40 +138,59 @@ export default function CartPage() {
                       : "Standard item"}
                   </p>
 
-                  <strong>
+                  <strong className="cart-item-unit-price">
                     {formatPrice(item.price, item.currency)}
                   </strong>
 
                   <div className="cart-item-actions">
-                    <label>
-                      Qty
-                      <input
-                        type="number"
-                        min="1"
-                        max={item.stock}
-                        value={item.quantity}
-                        onChange={(event) =>
-                          changeQuantity(item, event.target.value)
+                    <div className="cart-quantity-control">
+                      <button
+                        type="button"
+                        aria-label={`Decrease quantity of ${item.name}`}
+                        disabled={Number(item.quantity) <= 1}
+                        onClick={() =>
+                          changeQuantity(
+                            item,
+                            Number(item.quantity) - 1
+                          )
                         }
-                      />
-                    </label>
+                      >
+                        −
+                      </button>
+
+                      <span>{item.quantity}</span>
+
+                      <button
+                        type="button"
+                        aria-label={`Increase quantity of ${item.name}`}
+                        disabled={
+                          Number(item.quantity) >=
+                          Number(item.stock)
+                        }
+                        onClick={() =>
+                          changeQuantity(
+                            item,
+                            Number(item.quantity) + 1
+                          )
+                        }
+                      >
+                        +
+                      </button>
+                    </div>
 
                     <button
                       type="button"
-                      onClick={() => {
-                        removeCartItem(item.variantId);
-                        setItems(readCart());
-                      }}
+                      className="cart-remove-button"
+                      onClick={() => removeItem(item)}
                     >
                       Remove
                     </button>
                   </div>
                 </div>
 
-                <strong>
+                <strong className="cart-item-total">
                   {formatPrice(
-                    Number(item.price) *
-                      Number(item.quantity),
+                    Number(item.price) * Number(item.quantity),
                     item.currency
                   )}
                 </strong>
@@ -145,17 +199,17 @@ export default function CartPage() {
           </section>
 
           <aside className="cart-summary">
-            <h2>Order summary</h2>
+            <span className="cart-eyebrow">YOUR ORDER</span>
+            <h2>Order summary.</h2>
 
-            <div>
-              <span>Subtotal</span>
-              <strong>
-                {formatPrice(
-                  subtotal,
-                  items[0]?.currency || "USD"
-                )}
-              </strong>
-            </div>
+            {Object.entries(currencyTotals).map(
+              ([currency, total]) => (
+                <div className="cart-summary-total" key={currency}>
+                  <span>Subtotal ({currency})</span>
+                  <strong>{formatPrice(total, currency)}</strong>
+                </div>
+              )
+            )}
 
             <p>
               Shipping, discounts and final prices are
@@ -166,7 +220,19 @@ export default function CartPage() {
               href="/checkout"
               className="cart-primary-link"
             >
-              Proceed to checkout
+              Proceed to checkout →
+            </Link>
+
+            <div className="cart-summary-note">
+              <span>✓</span>
+              <p>Final stock and pricing are verified at checkout.</p>
+            </div>
+
+            <Link
+              href="/products"
+              className="cart-summary-continue"
+            >
+              Continue shopping
             </Link>
           </aside>
         </div>
