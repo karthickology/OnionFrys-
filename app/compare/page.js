@@ -4,78 +4,109 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format-price";
-import "./compare.css"; 
+import "./compare.css";
 
 const COMPARE_STORAGE_KEY = "onionfrys_compare_v1";
 const MAX_COMPARE_PRODUCTS = 3;
 
 export default function ComparePage() {
-  const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showComparison, setShowComparison] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    async function loadComparison() {
+    async function loadProducts() {
       try {
-        const savedIds = JSON.parse(
+        const saved = JSON.parse(
           localStorage.getItem(COMPARE_STORAGE_KEY) || "[]"
         );
 
-        if (!Array.isArray(savedIds) || savedIds.length === 0) {
-          setProducts([]);
-          setLoading(false);
-          return;
-        }
-
-        const response = await fetch("/api/products/compare", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            productIds: savedIds.slice(0, MAX_COMPARE_PRODUCTS),
-          }),
-        });
-
-        const result = await response.json();
+        const response = await fetch("/api/products/compare");
 
         if (!response.ok) {
-          throw new Error(result.error || "Unable to load products.");
+          throw new Error("Unable to load products.");
         }
 
-        setProducts(result.products || []);
+        const result = await response.json();
+        const products = result.products || [];
+
+        const validIds = Array.isArray(saved)
+          ? saved.filter((id) =>
+              products.some((product) => product.id === id)
+            ).slice(0, MAX_COMPARE_PRODUCTS)
+          : [];
+
+        setAllProducts(products);
+        setSelectedIds(validIds);
+        localStorage.setItem(
+          COMPARE_STORAGE_KEY,
+          JSON.stringify(validIds)
+        );
       } catch (error) {
-        console.error("Comparison loading error:", error);
-        setProducts([]);
+        console.error("Compare page error:", error);
+        setMessage("Unable to load products. Please refresh the page.");
       } finally {
         setLoading(false);
       }
     }
 
-    loadComparison();
+    loadProducts();
   }, []);
 
-  function removeProduct(productId) {
-    const updated = products.filter(
-      (product) => product.id !== productId
-    );
+  const selectedProducts = selectedIds
+    .map((id) => allProducts.find((product) => product.id === id))
+    .filter(Boolean);
 
-    setProducts(updated);
+  function toggleProduct(productId) {
+    setShowComparison(false);
+    setMessage("");
 
-    localStorage.setItem(
-      COMPARE_STORAGE_KEY,
-      JSON.stringify(updated.map((product) => product.id))
-    );
+    setSelectedIds((current) => {
+      let updated;
+
+      if (current.includes(productId)) {
+        updated = current.filter((id) => id !== productId);
+      } else {
+        if (current.length >= MAX_COMPARE_PRODUCTS) {
+          setMessage("You can compare up to 3 products at a time.");
+          return current;
+        }
+
+        updated = [...current, productId];
+      }
+
+      localStorage.setItem(
+        COMPARE_STORAGE_KEY,
+        JSON.stringify(updated)
+      );
+
+      return updated;
+    });
   }
 
-  function clearComparison() {
-    setProducts([]);
+  function clearSelection() {
+    setSelectedIds([]);
+    setShowComparison(false);
+    setMessage("");
     localStorage.removeItem(COMPARE_STORAGE_KEY);
+  }
+
+  function startComparison() {
+    if (selectedIds.length < 2) {
+      setMessage("Select at least 2 products to compare.");
+      return;
+    }
+
+    setMessage("");
+    setShowComparison(true);
   }
 
   if (loading) {
     return (
       <main className="compare-page">
-        <p>Loading product comparison...</p>
+        <p className="compare-loading">Loading products...</p>
       </main>
     );
   }
@@ -88,51 +119,157 @@ export default function ComparePage() {
         </Link>
 
         <nav>
-          <Link href="/products">Continue shopping</Link>
+          <Link href="/">Home</Link>
+          <Link href="/products">Shop</Link>
+          <Link href="/compare" className="compare-nav-active">
+            Compare
+          </Link>
           <Link href="/account">My account</Link>
         </nav>
       </header>
 
       <section className="compare-intro">
         <div className="catalog-eyebrow">
-          MAKE A BETTER CHOICE
+          ONIONFRYS PRODUCT TOOLS
         </div>
 
         <h1>
-          Compare your <em>shortlist.</em>
+          Compare products.<br />
+          <em>Choose better.</em>
         </h1>
 
         <p>
-          Review product details side by side before making
-          your decision.
+          Select up to three products and compare their details
+          side by side.
         </p>
       </section>
 
-      {products.length === 0 ? (
-        <section className="compare-empty">
-          <span>⚖️</span>
-          <h2>No products to compare</h2>
-          <p>
-            Choose at least two products from the catalogue
-            to compare them here.
-          </p>
-          <Link href="/products" className="compare-primary-button">
-            Browse products →
-          </Link>
+      {message && (
+        <div className="compare-message" role="status">
+          {message}
+        </div>
+      )}
+
+      {!showComparison ? (
+        <section className="compare-selection">
+          <div className="compare-section-heading">
+            <div>
+              <h2>Select products</h2>
+              <p>Choose at least two products to get started.</p>
+            </div>
+
+            <span className="compare-count">
+              {selectedIds.length} / {MAX_COMPARE_PRODUCTS} selected
+            </span>
+          </div>
+
+          {allProducts.length === 0 ? (
+            <div className="compare-empty">
+              <h2>No published products available</h2>
+              <p>Publish products in your admin panel to compare them.</p>
+              <Link href="/products">Browse catalogue</Link>
+            </div>
+          ) : (
+            <div className="compare-selection-grid">
+              {allProducts.map((product) => {
+                const selected = selectedIds.includes(product.id);
+                const disabled =
+                  !selected &&
+                  selectedIds.length >= MAX_COMPARE_PRODUCTS;
+
+                return (
+                  <article
+                    key={product.id}
+                    className={`compare-select-card ${
+                      selected ? "is-selected" : ""
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      className="compare-select-toggle"
+                      onClick={() => toggleProduct(product.id)}
+                      disabled={disabled}
+                      aria-pressed={selected}
+                    >
+                      <span className="compare-checkbox">
+                        {selected ? "✓" : ""}
+                      </span>
+                      {selected ? "Selected" : "Select"}
+                    </button>
+
+                    <Link
+                      href={`/products/${product.slug}`}
+                      className="compare-select-image"
+                    >
+                      {product.image?.url ? (
+                        <img
+                          src={product.image.url}
+                          alt={product.image.alt || product.name}
+                        />
+                      ) : (
+                        <span>🛍️</span>
+                      )}
+                    </Link>
+
+                    <div className="compare-select-info">
+                      <span className="compare-category">
+                        {product.categoryNames?.join(" · ") || "OnionFrys"}
+                      </span>
+
+                      <h3>{product.name}</h3>
+
+                      <strong>
+                        {formatPrice(product.price, product.currency)}
+                      </strong>
+
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="compare-product-link"
+                      >
+                        View product →
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="compare-selection-footer">
+            <button
+              type="button"
+              className="compare-clear-button"
+              onClick={clearSelection}
+              disabled={selectedIds.length === 0}
+            >
+              Clear selection
+            </button>
+
+            <button
+              type="button"
+              className="compare-primary-button"
+              onClick={startComparison}
+              disabled={selectedIds.length < 2}
+            >
+              Compare selected ({selectedIds.length}) →
+            </button>
+          </div>
         </section>
       ) : (
         <section className="compare-content">
-          <div className="compare-toolbar">
-            <strong>
-              {products.length} of {MAX_COMPARE_PRODUCTS} products
-            </strong>
-
+          <div className="compare-section-heading">
             <div>
-              <button type="button" onClick={clearComparison}>
-                Clear all
-              </button>
-              <Link href="/products">Add more products</Link>
+              <h2>Your comparison</h2>
+              <p>Review your selected products side by side.</p>
             </div>
+
+            <button
+              type="button"
+              className="compare-back-button"
+              onClick={() => setShowComparison(false)}
+            >
+              ← Change selection
+            </button>
           </div>
 
           <div className="compare-table-wrap">
@@ -140,8 +277,7 @@ export default function ComparePage() {
               <tbody>
                 <tr>
                   <th>Product</th>
-
-                  {products.map((product) => (
+                  {selectedProducts.map((product) => (
                     <td key={product.id}>
                       <div className="compare-product">
                         {product.image?.url ? (
@@ -160,13 +296,6 @@ export default function ComparePage() {
                         <Link href={`/products/${product.slug}`}>
                           View product →
                         </Link>
-
-                        <button
-                          type="button"
-                          onClick={() => removeProduct(product.id)}
-                        >
-                          Remove
-                        </button>
                       </div>
                     </td>
                   ))}
@@ -174,12 +303,11 @@ export default function ComparePage() {
 
                 <tr>
                   <th>Price</th>
-                  {products.map((product) => (
+                  {selectedProducts.map((product) => (
                     <td key={product.id}>
                       <strong>
                         {formatPrice(product.price, product.currency)}
                       </strong>
-
                       {product.compare_at_price &&
                         Number(product.compare_at_price) >
                           Number(product.price) && (
@@ -196,7 +324,7 @@ export default function ComparePage() {
 
                 <tr>
                   <th>Category</th>
-                  {products.map((product) => (
+                  {selectedProducts.map((product) => (
                     <td key={product.id}>
                       {product.categoryNames?.join(", ") || "Uncategorised"}
                     </td>
@@ -205,7 +333,7 @@ export default function ComparePage() {
 
                 <tr>
                   <th>Description</th>
-                  {products.map((product) => (
+                  {selectedProducts.map((product) => (
                     <td key={product.id}>
                       {product.description || "No description available."}
                     </td>
@@ -214,18 +342,20 @@ export default function ComparePage() {
 
                 <tr>
                   <th>Availability</th>
-                  {products.map((product) => (
+                  {selectedProducts.map((product) => (
                     <td key={product.id}>
-                      {Number(product.stock || 0) > 0
-                        ? `In stock (${product.stock})`
-                        : "Out of stock"}
+                      {product.stock === null
+                        ? "Not specified"
+                        : Number(product.stock) > 0
+                          ? `In stock (${product.stock})`
+                          : "Out of stock"}
                     </td>
                   ))}
                 </tr>
 
                 <tr>
                   <th>Featured</th>
-                  {products.map((product) => (
+                  {selectedProducts.map((product) => (
                     <td key={product.id}>
                       {product.is_featured ? "Yes" : "No"}
                     </td>
