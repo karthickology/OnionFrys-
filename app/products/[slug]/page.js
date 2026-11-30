@@ -6,10 +6,12 @@ import {
   getRelatedProducts,
 } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format-price";
+import { createClient } from "@/lib/supabase/server";
 import {
   AddToCartButton,
   CartLink,
 } from "@/components/cart-controls";
+import WishlistButton from "@/components/wishlist-button";
 import { ProductViewTracker } from "@/components/product-view-tracker";
 import { ExperimentDescription } from "@/components/experiment-description";
 
@@ -21,7 +23,29 @@ export default async function ProductDetailPage({ params }) {
 
   if (!product) notFound();
 
-  const relatedProducts = await getRelatedProducts(product.id);
+  const [relatedProducts, supabase] = await Promise.all([
+    getRelatedProducts(product.id),
+    createClient(),
+  ]);
+
+  let initialSaved = false;
+
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      const { data: savedItem } = await supabase
+        .from("wishlist_items")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("product_id", product.id)
+        .maybeSingle();
+
+      initialSaved = Boolean(savedItem);
+    }
+  }
 
   const inStock = product.stock !== null && product.stock > 0;
 
@@ -157,10 +181,17 @@ export default async function ProductDetailPage({ params }) {
               )}
             </div>
 
-            <AddToCartButton
-              product={product}
-              className="product-detail-cta"
-            />
+            <div className="product-purchase-actions">
+              <AddToCartButton
+                product={product}
+                className="product-detail-cta"
+              />
+
+              <WishlistButton
+                productId={product.id}
+                initialSaved={initialSaved}
+              />
+            </div>
 
             <div className="product-detail-trust">
               <div>
