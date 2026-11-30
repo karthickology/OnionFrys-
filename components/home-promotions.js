@@ -4,124 +4,120 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-const promotions = [
-  {
-    eyebrow: "WELCOME TO ONIONFRYS",
-    heading: "Good things.",
-    accent: "Odd energy.",
-    description:
-      "Discover something different. Find your next favourite.",
-    button: "Explore the collection",
-    label: "THE ONIONFRYS COLLECTION",
-    theme: "promo-green",
-  },
-  {
-    eyebrow: "FRESH FINDS",
-    heading: "Find your",
-    accent: "next thing.",
-    description:
-      "Interesting finds for everyday life. Explore the collection.",
-    button: "Discover the store",
-    label: "FIND SOMETHING DIFFERENT",
-    theme: "promo-cream",
-  },
-  {
-    eyebrow: "MADE TO STAND OUT",
-    heading: "Not your",
-    accent: "usual store.",
-    description:
-      "Explore products with a little more personality.",
-    button: "Shop all products",
-    label: "GOOD THINGS. ODD ENERGY.",
-    theme: "promo-dark",
-  },
-];
-
-export default function HomePromotions({ products = [] }) {
+export default function HomePromotions({ promotions = [] }) {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
+    if (promotions.length <= 1) return;
+
     const timer = setInterval(() => {
       setActive((current) => (current + 1) % promotions.length);
     }, 5000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [promotions.length]);
 
-  const promotion = promotions[active];
-  const featuredProduct = products[0];
+  if (!promotions.length) return null;
 
-  const destination = featuredProduct
-    ? `/products/${featuredProduct.slug}`
-    : "/products";
+  const currentIndex = active % promotions.length;
+  const promotion = promotions[currentIndex];
+
+  const isExternal = /^https?:\/\//i.test(promotion.destination_url);
+
+  const destination = promotion.destination_url || "/products";
 
   return (
     <section
-      className={`home-promo ${promotion.theme}`}
+      className="home-promo promo-green"
       aria-label="OnionFrys promotions"
     >
       <div className="home-promo-content">
         <span className="home-promo-eyebrow">
-          {promotion.eyebrow}
+          ONIONFRYS PROMOTION
         </span>
 
         <h1>
-          {promotion.heading}
-          <br />
-          <em>{promotion.accent}</em>
+          {promotion.title}
         </h1>
 
-        <p>{promotion.description}</p>
+        <p>
+          Discover something different. Explore this promotion.
+        </p>
 
-        <Link className="home-promo-button" href={destination}>
-          {promotion.button}
-          <span aria-hidden="true">→</span>
-        </Link>
-
-        <div className="home-promo-controls">
-          <button
-            type="button"
-            aria-label="Previous promotion"
-            onClick={() =>
-              setActive(
-                (current) =>
-                  (current - 1 + promotions.length) % promotions.length
-              )
-            }
+        {isExternal ? (
+          <a
+            className="home-promo-button"
+            href={destination}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            ←
-          </button>
+            {promotion.button_label || "Shop now"}
+            <span aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <Link className="home-promo-button" href={destination}>
+            {promotion.button_label || "Shop now"}
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
 
-          <span>
-            {active + 1} / {promotions.length}
-          </span>
+        {promotions.length > 1 && (
+          <div className="home-promo-controls">
+            <button
+              type="button"
+              aria-label="Previous promotion"
+              onClick={() =>
+                setActive(
+                  (current) =>
+                    (current - 1 + promotions.length) % promotions.length
+                )
+              }
+            >
+              ←
+            </button>
 
-          <button
-            type="button"
-            aria-label="Next promotion"
-            onClick={() =>
-              setActive((current) => (current + 1) % promotions.length)
-            }
-          >
-            →
-          </button>
-        </div>
+            <span>
+              {currentIndex + 1} / {promotions.length}
+            </span>
+
+            <button
+              type="button"
+              aria-label="Next promotion"
+              onClick={() =>
+                setActive((current) => (current + 1) % promotions.length)
+              }
+            >
+              →
+            </button>
+          </div>
+        )}
       </div>
 
-      <Link
-        href={destination}
-        className="home-promo-image home-promo-art"
-        aria-label="Explore the OnionFrys collection"
-      >
-        <div className="promo-art-circle">
-          <span>onion</span>
-          <strong>frys.</strong>
-        </div>
-
-        <span className="home-promo-image-label">
-          {promotion.label}
-        </span>
-      </Link>
+      {isExternal ? (
+        <a
+          href={destination}
+          className="home-promo-image home-promo-art"
+          aria-label={`View ${promotion.title}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            src={promotion.image_url}
+            alt={promotion.title}
+          />
+        </a>
+      ) : (
+        <Link
+          href={destination}
+          className="home-promo-image home-promo-art"
+          aria-label={`View ${promotion.title}`}
+        >
+          <img
+            src={promotion.image_url}
+            alt={promotion.title}
+          />
+        </Link>
+      )}
     </section>
   );
 }
