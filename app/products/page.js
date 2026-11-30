@@ -20,6 +20,10 @@ export default async function ProductsPage({ searchParams }) {
 
         <nav>
           <Link href="/">Home</Link>
+          <Link href="/products">Shop</Link>
+          <Link className="catalog-compare-nav" href="/compare">
+            Compare
+          </Link>
           <Link href="/account">My account</Link>
         </nav>
       </header>
