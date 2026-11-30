@@ -8,16 +8,17 @@ const navigation = [
     items: [
       { label: "Dashboard", href: "/admin", icon: "▦" },
       { label: "Products", href: "/admin/products", icon: "▣" },
-     { label: "Orders", href: "/admin/orders", icon: "▤" },
-     { label: "Customers", href: "/admin/customers", icon: "♙" },
-     { label: "Inventory", href: "/admin/inventory", icon: "▥" },
+      { label: "Orders", href: "/admin/orders", icon: "▤" },
+      { label: "Customers", href: "/admin/customers", icon: "♙" },
+      { label: "Inventory", href: "/admin/inventory", icon: "▥" },
     ],
   },
   {
     heading: "GROWTH",
     items: [
       { label: "Marketing", href: "/admin/marketing", icon: "↗" },
-     { label: "Analytics", href: "/admin/analytics", icon: "▤" },
+      { label: "Promotions", href: "/admin/promotions", icon: "▧" },
+      { label: "Analytics", href: "/admin/analytics", icon: "▤" },
       { label: "Automations", href: "/admin/automations", icon: "◷" },
     ],
   },
@@ -68,8 +69,8 @@ export default function AdminLayout({ children }) {
               )
             )}
           </div>
-        ))}
-        
+        )}
+
         <div className="admin-sidebar-bottom">
           <Link href="/" className="admin-store-link">
             ↗ View storefront
