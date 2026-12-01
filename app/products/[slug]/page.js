@@ -140,11 +140,11 @@ export default async function ProductDetailPage({ params }) {
             <div className="product-detail-benefits">
               <div>
                 <span>01</span>
-                <p>Clear product pricing</p>
+                <p>Transparent pricing</p>
               </div>
               <div>
                 <span>02</span>
-                <p>Inventory checked at checkout</p>
+                <p>Live stock availability</p>
               </div>
               <div>
                 <span>03</span>
@@ -188,11 +188,11 @@ export default async function ProductDetailPage({ params }) {
             <div className="product-detail-trust">
               <div>
                 <span>✓</span>
-                <p>Demo checkout with no real payment collection</p>
+                <p>Stock availability is checked before your order is placed</p>
               </div>
               <div>
                 <span>✓</span>
-                <p>Final stock and pricing verified at checkout</p>
+                <p>Your order details are confirmed before submission</p>
               </div>
             </div>
 
@@ -281,7 +281,7 @@ export default async function ProductDetailPage({ params }) {
       </div>
 
       <footer className="catalog-footer">
-        <span>onionfrys. — Growth Engineering sandbox</span>
+        <span>onionfrys. — Essentials for everyday.</span>
         <Link href="/products">Explore more</Link>
       </footer>
     </main>
