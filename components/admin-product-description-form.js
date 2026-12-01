@@ -13,12 +13,14 @@ export default function AdminProductDescriptionForm({ product }) {
   );
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [saved, setSaved] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     setLoading(true);
     setMessage("");
+    setSaved(false);
 
     try {
       const result = await updateProductDescription(
@@ -29,6 +31,7 @@ export default function AdminProductDescriptionForm({ product }) {
       setMessage(result.message);
 
       if (result.success) {
+        setSaved(true);
         router.refresh();
       }
     } catch {
@@ -39,30 +42,61 @@ export default function AdminProductDescriptionForm({ product }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="admin-card">
-      <label htmlFor="product-description">
-        Product description
-      </label>
+    <form
+      onSubmit={handleSubmit}
+      className="admin-product-editor-form"
+    >
+      <section className="admin-product-form-section">
+        <div className="admin-product-form-section-heading">
+          <span className="admin-product-section-number">01</span>
+          <div>
+            <h2>Product description</h2>
+            <p>
+              Update the information customers see on this product page.
+            </p>
+          </div>
+        </div>
 
-      <textarea
-        id="product-description"
-        name="description"
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-        rows={7}
-        placeholder="Write a description for this product..."
-      />
+        <div className="admin-product-form-fields">
+          <label className="admin-product-field admin-product-field-full">
+            <span>Description</span>
 
-      <button
-        className="button primary"
-        type="submit"
-        disabled={loading}
-      >
-        {loading ? "Saving..." : "Save description"}
-      </button>
+            <textarea
+              name="description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              rows={9}
+              placeholder="Write a clear and useful product description..."
+            />
+
+            <small>
+              Use this space to explain the product, its features and benefits.
+            </small>
+          </label>
+        </div>
+      </section>
+
+      <div className="admin-product-form-footer">
+        <p>Changes are saved directly to this product.</p>
+
+        <button
+          className="button primary"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? "Saving changes..." : "Save description"}
+        </button>
+      </div>
 
       {message && (
-        <p role="status" className="muted">
+        <p
+          role="status"
+          className={
+            saved
+              ? "admin-product-form-message success"
+              : "admin-product-form-message"
+          }
+        >
           {message}
         </p>
       )}
