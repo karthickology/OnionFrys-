@@ -192,6 +192,58 @@ export async function createProduct(formData) {
   };
 }
 
+export async function updateProductDescription(productId, description) {
+  const { supabase, error: authError } =
+    await getAdminClient();
+
+  if (authError) {
+    return { success: false, message: authError };
+  }
+
+  const id = String(productId || "").trim();
+  const cleanDescription = String(description || "").trim();
+
+  if (!id) {
+    return {
+      success: false,
+      message: "Invalid product.",
+    };
+  }
+
+  const { data, error } = await supabase
+    .from("products")
+    .update({
+      description: cleanDescription || null,
+    })
+    .eq("id", id)
+    .select("id, name, slug, description")
+    .maybeSingle();
+
+  if (error) {
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+
+  if (!data) {
+    return {
+      success: false,
+      message: "Product was not updated.",
+    };
+  }
+
+  revalidatePath("/admin/products");
+  revalidatePath(`/admin/products/${data.slug}`);
+  revalidatePath(`/products/${data.slug}`);
+  revalidatePath("/");
+
+  return {
+    success: true,
+    message: "Product description updated successfully.",
+  };
+}
+
 export async function createCoupon(formData) {
   const { supabase, error: authError } =
     await getAdminClient();
