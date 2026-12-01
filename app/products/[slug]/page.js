@@ -12,8 +12,10 @@ import {
   CartLink,
 } from "@/components/cart-controls";
 import WishlistButton from "@/components/wishlist-button";
+import ProductImageGallery from "@/components/product-image-gallery";
 import { ProductViewTracker } from "@/components/product-view-tracker";
 import { ExperimentDescription } from "@/components/experiment-description";
+import "./product-detail.css";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +59,13 @@ export default async function ProductDetailPage({ params }) {
     ? Number(product.compare_at_price) - Number(product.price)
     : 0;
 
+  const fallbackIcon =
+    product.categoryNames[0] === "Apparel"
+      ? "👕"
+      : product.categoryNames[0] === "Desk & Tech"
+        ? "🖥️"
+        : "🥔";
+
   return (
     <main className="catalog-page product-page">
       <ProductViewTracker product={product} />
@@ -83,31 +92,12 @@ export default async function ProductDetailPage({ params }) {
         </div>
 
         <section className="product-detail">
-          <div className="product-detail-image">
-            {product.image?.url ? (
-              <img
-                src={product.image.url}
-                alt={product.image.alt || product.name}
-              />
-            ) : (
-              <div className="product-image-placeholder detail-placeholder">
-                <span>
-                  {product.categoryNames[0] === "Apparel"
-                    ? "👕"
-                    : product.categoryNames[0] === "Desk & Tech"
-                      ? "🖥️"
-                      : "🥔"}
-                </span>
-                <small>ONIONFRYS OBJECT</small>
-              </div>
-            )}
-
-            {product.is_featured && (
-              <span className="product-image-badge">
-                Featured product
-              </span>
-            )}
-          </div>
+          <ProductImageGallery
+            images={product.images ?? (product.image ? [product.image] : [])}
+            productName={product.name}
+            fallbackIcon={fallbackIcon}
+            isFeatured={product.is_featured}
+          />
 
           <div className="product-detail-info">
             <div className="catalog-eyebrow">
@@ -210,7 +200,6 @@ export default async function ProductDetailPage({ params }) {
           </div>
         </section>
 
-        {/* Related products */}
         {relatedProducts.length > 0 && (
           <section className="related-products-section">
             <div className="related-products-heading">
