@@ -91,13 +91,15 @@ export default async function ProductDetailPage({ params }) {
           <span>{product.name}</span>
         </div>
 
-        <section className="product-detail">
-          <ProductImageGallery
-            images={product.images ?? (product.image ? [product.image] : [])}
-            productName={product.name}
-            fallbackIcon={fallbackIcon}
-            isFeatured={product.is_featured}
-          />
+        <section className="product-detail-layout">
+          <div className="product-detail-gallery-column">
+            <ProductImageGallery
+              images={product.images ?? (product.image ? [product.image] : [])}
+              productName={product.name}
+              fallbackIcon={fallbackIcon}
+              isFeatured={product.is_featured}
+            />
+          </div>
 
           <div className="product-detail-info">
             <div className="catalog-eyebrow">
