@@ -39,38 +39,49 @@ export default async function EditProductPage({ params }) {
   }
 
   return (
-    <main className="site-shell">
+    <main className="site-shell admin-product-editor-page">
       <header className="topbar">
         <Link className="brand" href="/">
           onion<span>frys.</span>
         </Link>
 
         <nav className="nav">
-          <Link href="/admin/products">Product management</Link>
+          <Link href="/admin/products">Product catalogue</Link>
           <Link href="/admin">Admin dashboard</Link>
         </nav>
       </header>
 
-      <section className="admin-wrap">
-        <div className="eyebrow">
-          ADMINISTRATION / CATALOGUE
-        </div>
+      <section className="admin-product-editor-wrap">
+        <div className="admin-product-editor-top">
+          <div>
+            <div className="eyebrow">CATALOGUE / EDIT PRODUCT</div>
+            <h1 className="admin-title">Edit product</h1>
+            <p className="muted">
+              Update the description shown to your customers.
+            </p>
+          </div>
 
-        <h1 className="admin-title">
-          Edit product description
-        </h1>
-
-        <p className="muted">
-          {product.name}
-        </p>
-
-        <AdminProductDescriptionForm product={product} />
-
-        <p style={{ marginTop: "20px" }}>
-          <Link href="/admin/products">
+          <Link
+            href="/admin/products"
+            className="admin-product-back-link"
+          >
             ← Back to products
           </Link>
-        </p>
+        </div>
+
+        <div className="admin-product-current-item">
+          <div className="admin-product-current-avatar">
+            {product.name.charAt(0).toUpperCase()}
+          </div>
+
+          <div>
+            <span>EDITING PRODUCT</span>
+            <h2>{product.name}</h2>
+            <p>/{product.slug}</p>
+          </div>
+        </div>
+
+        <AdminProductDescriptionForm product={product} />
       </section>
     </main>
   );
