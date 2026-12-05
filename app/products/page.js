@@ -9,7 +9,25 @@ export default async function ProductsPage({ searchParams }) {
   const params = await searchParams;
   const selectedCategory = params?.category || "";
 
-  const { products, categories, error } = await getCatalogue();
+  let catalogue = {
+    products: [],
+    categories: [],
+    total: 0,
+    hasMore: false,
+  };
+
+  let error = null;
+
+  try {
+    catalogue = await getCatalogue({
+      page: 1,
+      pageSize: 24,
+      category: selectedCategory,
+      sort: "featured",
+    });
+  } catch (err) {
+    error = err.message || "Unable to load the catalogue.";
+  }
 
   return (
     <main className="catalog-page">
@@ -49,26 +67,19 @@ export default async function ProductsPage({ searchParams }) {
             <strong>Catalogue temporarily unavailable.</strong>
             <p>{error}</p>
           </div>
-        ) : products.length === 0 ? (
-          <div className="catalog-empty">
-            <span>🛍️</span>
-            <h2>The shelves are empty.</h2>
-            <p>
-              There are no published products yet. Add products
-              in the database and publish them to show them here.
-            </p>
-          </div>
         ) : (
           <ProductCatalog
-            products={products}
-            categories={categories}
+            products={catalogue.products}
+            categories={catalogue.categories}
             initialCategory={selectedCategory}
+            initialTotal={catalogue.total}
+            initialHasMore={catalogue.hasMore}
           />
         )}
       </section>
 
       <footer className="catalog-footer">
-        <span>onionfrys. — Growth Engineering sandbox</span>
+        <span>onionfrys. — Good things. Odd energy.</span>
         <Link href="/">Back home</Link>
       </footer>
     </main>
