@@ -13,34 +13,13 @@ export default async function HomePage() {
   const supabase = await createClient();
 
   let user = null;
-  let promotions = [];
 
   if (supabase) {
     const { data } = await supabase.auth.getUser();
     user = data?.user ?? null;
-
-    const now = new Date().toISOString();
-
-    const { data: promotionData, error } = await supabase
-      .from("promotions")
-      .select("id, title, image_path, destination_url, button_label")
-      .eq("status", "published")
-      .or(`starts_at.is.null,starts_at.lte.${now}`)
-      .or(`ends_at.is.null,ends_at.gt.${now}`)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
-
-    if (!error && promotionData) {
-      promotions = promotionData.map((promotion) => ({
-        ...promotion,
-        image_url: supabase.storage
-          .from("promotion-images")
-          .getPublicUrl(promotion.image_path).data.publicUrl,
-      }));
-    }
   }
 
-  const { products, categories } = await getCatalogue({
+  const { products = [], categories = [] } = await getCatalogue({
     page: 1,
     pageSize: 6,
     sort: "featured",
@@ -48,12 +27,12 @@ export default async function HomePage() {
 
   return (
     <main className="site-shell home-storefront">
-      <header className="topbar">
-        <Link className="brand" href="/">
+      <header className="home-header">
+        <Link className="home-header-brand" href="/">
           onion<span>frys</span>.
         </Link>
 
-        <nav className="nav">
+        <nav className="home-header-nav" aria-label="Main navigation">
           <Link href="/products">Shop</Link>
           <Link href="/cart">Cart</Link>
 
@@ -64,11 +43,11 @@ export default async function HomePage() {
           )}
 
           {user ? (
-            <Link className="nav-cta" href="/account">
+            <Link className="home-header-cta" href="/account">
               Account
             </Link>
           ) : (
-            <Link className="nav-cta" href="/register">
+            <Link className="home-header-cta" href="/register">
               Create account
             </Link>
           )}
@@ -76,7 +55,7 @@ export default async function HomePage() {
       </header>
 
       <div className="home-container">
-        <HomePromotions promotions={promotions} />
+        <HomePromotions products={products} />
 
         <HomeProducts
           products={products}
