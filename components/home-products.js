@@ -22,18 +22,13 @@ function ProductCard({ product }) {
             alt={product.image.alt || product.name}
           />
         ) : (
-          <div className="home-product-placeholder">
-            <span className="home-product-placeholder-mark">
-              onion<span>frys.</span>
-            </span>
-            <span className="home-product-placeholder-caption">
-              SOMETHING DIFFERENT
-            </span>
-          </div>
+          <span>onionfrys.</span>
         )}
 
         {hasDiscount && (
-          <span className="home-product-badge">SPECIAL PRICE</span>
+          <span className="home-product-badge">
+            Special price
+          </span>
         )}
       </div>
 
@@ -42,27 +37,21 @@ function ProductCard({ product }) {
 
         <div className="home-product-prices">
           <strong>
-            {product.currency || "USD"} {price.toFixed(2)}
+            {product.currency || "AED"} {price.toFixed(2)}
           </strong>
 
           {hasDiscount && (
             <del>
-              {product.currency || "USD"} {comparePrice.toFixed(2)}
+              {product.currency || "AED"} {comparePrice.toFixed(2)}
             </del>
           )}
         </div>
+
+        <span className="home-product-link">
+          View product →
+        </span>
       </div>
     </Link>
-  );
-}
-
-function ProductGrid({ products = [] }) {
-  return (
-    <div className="home-product-grid">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
-    </div>
   );
 }
 
@@ -70,115 +59,73 @@ export default function HomeProducts({
   products = [],
   categories = [],
 }) {
+  const displayedProducts = products.slice(0, 6);
+
   return (
     <>
-      <section className="home-section home-drop-section">
-        <div className="home-section-heading">
-          <div>
-            <span className="home-section-eyebrow">
-              THE LATEST EDIT
-            </span>
-            <h2>
-              Just dropped<span>.</span>
-            </h2>
-          </div>
-
-          <Link href="/products">
-            View all products ↗
-          </Link>
-        </div>
-
-        {products.length > 0 ? (
-          <ProductGrid products={products.slice(0, 6)} />
-        ) : (
-          <p>New products are coming soon.</p>
-        )}
-      </section>
-
-      <div
-        className="home-brand-strip"
-        aria-label="OnionFrys brand message"
-      >
-        <span>GOOD THINGS.</span>
-        <i>✳</i>
-        <span>ODD ENERGY.</span>
-        <i>✳</i>
-        <span>FIND YOUR DIFFERENT.</span>
-        <i>✳</i>
-        <span>ONIONFRYS.</span>
-      </div>
-
       {categories.length > 0 && (
-        <section className="home-section home-vibe-section">
+        <section className="home-section">
           <div className="home-section-heading">
             <div>
               <span className="home-section-eyebrow">
-                EXPLORE YOUR STYLE
+                EXPLORE
               </span>
-              <h2>
-                Find your vibe<span>.</span>
-              </h2>
+              <h2>Shop by category.</h2>
             </div>
 
             <Link href="/products">
-              All collections ↗
+              All products →
             </Link>
           </div>
 
-          <div className="home-vibe-grid">
-            {categories.map((category, index) => (
+          <div className="home-category-list">
+            {categories.map((category) => (
               <Link
                 key={category.id}
-                href={`/products?category=${encodeURIComponent(
-                  category.slug
-                )}`}
-                className={`home-vibe-card home-vibe-${index % 4}`}
+                href={`/products?category=${encodeURIComponent(category.slug)}`}
+                className="home-category-link"
               >
-                <span className="home-vibe-number">
-                  0{index + 1}
-                </span>
-
-                <span className="home-vibe-name">
-                  {category.name}
-                </span>
-
-                <span className="home-vibe-arrow">↗</span>
+                {category.name}
+                <span>↗</span>
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      <section className="home-campaign-banner">
-        <div>
-          <span>GOOD THINGS. ODD ENERGY.</span>
-          <h2>Different looks good on you.</h2>
+      <section className="home-section">
+        <div className="home-section-heading">
+          <div>
+            <span className="home-section-eyebrow">
+              HANDPICKED FOR YOU
+            </span>
+            <h2>Just dropped.</h2>
+          </div>
+
           <Link href="/products">
-            Find your next favourite ↗
+            View all products →
           </Link>
         </div>
 
-        <div className="home-campaign-symbol">O.</div>
+        {displayedProducts.length > 0 ? (
+          <div className="home-product-grid">
+            {displayedProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+              />
+            ))}
+          </div>
+        ) : (
+          <p>New products are coming soon.</p>
+        )}
       </section>
 
-      <section className="home-story-section">
-        <span className="home-section-eyebrow">
-          A LITTLE ABOUT US
-        </span>
-
-        <h2>
-          Not here to fit in.
-          <br />
-          Here to <em>stand out.</em>
-        </h2>
-
-        <p>
-          Good things don't have to be ordinary. Discover something
-          different with OnionFrys.
-        </p>
-
+      <section className="home-more">
+        <span>GOOD THINGS. ODD ENERGY.</span>
+        <h2>Your next favourite might be here.</h2>
         <Link href="/products">
-          Explore OnionFrys ↗
+          Explore all products →
         </Link>
       </section>
     </>
