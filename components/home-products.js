@@ -6,7 +6,7 @@ import WishlistButton from "@/components/wishlist-button";
 
 function ProductCard({ product, initialSaved }) {
   return (
-    <article className="reference-product-card">
+    <article className="reference-product-card"> 
       <div className="reference-product-image">
         <Link
           href={`/products/${product.slug}`}
