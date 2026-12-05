@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format-price";
 import {
@@ -10,68 +10,134 @@ import {
 } from "@/components/cart-controls";
 
 export default function ProductCatalog({
-  products,
-  categories,
+  products: initialProducts = [],
+  categories = [],
   initialCategory = "",
+  initialTotal = 0,
+  initialHasMore = false,
 }) {
-  const selectedCategory = categories.find(
-    (item) => item.slug === initialCategory
-  );
+  const [products, setProducts] = useState(initialProducts);
+  const [total, setTotal] = useState(initialTotal);
+  const [hasMore, setHasMore] = useState(initialHasMore);
 
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState(
-    selectedCategory?.id || "all"
-  );
+  const [category, setCategory] = useState(initialCategory);
   const [sort, setSort] = useState("featured");
 
-  const visibleProducts = useMemo(() => {
-    const term = search.trim().toLowerCase();
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
 
-    let result = products.filter((product) => {
-      const matchesSearch =
-        !term ||
-        product.name.toLowerCase().includes(term) ||
-        (product.description || "").toLowerCase().includes(term) ||
-        product.categoryNames.some((name) =>
-          name.toLowerCase().includes(term)
+  const [page, setPage] = useState(1);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setLoadingMore(false);
+      setError("");
+
+      try {
+        const params = new URLSearchParams({
+          page: "1",
+          category,
+          search,
+          sort,
+        });
+
+        const response = await fetch(
+          `/api/catalog?${params.toString()}`,
+          { signal: controller.signal }
         );
 
-      const matchesCategory =
-        category === "all" ||
-        product.categoryIds.includes(category);
+        const data = await response.json();
 
-      return matchesSearch && matchesCategory;
-    });
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to load products.");
+        }
 
-    result = [...result];
+        setProducts(data.products || []);
+        setTotal(data.total || 0);
+        setHasMore(Boolean(data.hasMore));
+        setPage(1);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message || "Unable to load products.");
+          setProducts([]);
+          setTotal(0);
+          setHasMore(false);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }, 300);
 
-    if (sort === "price-low") {
-      result.sort(
-        (a, b) => Number(a.price) - Number(b.price)
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, category, sort]);
+
+  async function loadMore() {
+    if (loadingMore || loading || !hasMore) return;
+
+    const nextPage = page + 1;
+
+    setLoadingMore(true);
+    setError("");
+
+    try {
+      const params = new URLSearchParams({
+        page: String(nextPage),
+        category,
+        search,
+        sort,
+      });
+
+      const response = await fetch(
+        `/api/catalog?${params.toString()}`
       );
-    }
 
-    if (sort === "price-high") {
-      result.sort(
-        (a, b) => Number(b.price) - Number(a.price)
-      );
-    }
+      const data = await response.json();
 
-    if (sort === "name") {
-      result.sort((a, b) =>
-        a.name.localeCompare(b.name)
-      );
-    }
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to load more products.");
+      }
 
-    if (sort === "featured") {
-      result.sort(
-        (a, b) =>
-          Number(b.is_featured) - Number(a.is_featured)
-      );
-    }
+      setProducts((current) => [
+        ...current,
+        ...(data.products || []),
+      ]);
 
-    return result;
-  }, [products, search, category, sort]);
+      setPage(nextPage);
+      setTotal(data.total || 0);
+      setHasMore(Boolean(data.hasMore));
+    } catch (err) {
+      setError(err.message || "Unable to load more products.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setCategory("");
+    setSort("featured");
+  }
+
+  const hasFilters =
+    search.trim() !== "" ||
+    category !== "" ||
+    sort !== "featured";
 
   return (
     <>
@@ -90,14 +156,12 @@ export default function ProductCatalog({
           <span>Category</span>
           <select
             value={category}
-            onChange={(event) =>
-              setCategory(event.target.value)
-            }
+            onChange={(event) => setCategory(event.target.value)}
           >
-            <option value="all">All categories</option>
+            <option value="">All categories</option>
 
             {categories.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option key={item.id} value={item.slug}>
                 {item.name}
               </option>
             ))}
@@ -108,17 +172,11 @@ export default function ProductCatalog({
           <span>Sort by</span>
           <select
             value={sort}
-            onChange={(event) =>
-              setSort(event.target.value)
-            }
+            onChange={(event) => setSort(event.target.value)}
           >
             <option value="featured">Featured first</option>
-            <option value="price-low">
-              Price: low to high
-            </option>
-            <option value="price-high">
-              Price: high to low
-            </option>
+            <option value="price-low">Price: low to high</option>
+            <option value="price-high">Price: high to low</option>
             <option value="name">Name: A to Z</option>
           </select>
         </label>
@@ -127,26 +185,33 @@ export default function ProductCatalog({
       </div>
 
       <div className="catalog-result-line">
-        <span>{visibleProducts.length} products</span>
+        <span>
+          {loading
+            ? "Updating products..."
+            : `Showing ${products.length} of ${total} products`}
+        </span>
 
-        {(search || category !== "all" || sort !== "featured") && (
+        {hasFilters && (
           <button
             className="catalog-reset"
             type="button"
-            onClick={() => {
-              setSearch("");
-              setCategory("all");
-              setSort("featured");
-            }}
+            onClick={clearFilters}
           >
             Clear filters
           </button>
         )}
       </div>
 
-      {visibleProducts.length > 0 ? (
+      {error && (
+        <div className="catalog-notice" role="alert">
+          <strong>Something went wrong.</strong>
+          <p>{error}</p>
+        </div>
+      )}
+
+      {products.length > 0 ? (
         <div className="product-grid">
-          {visibleProducts.map((product) => (
+          {products.map((product) => (
             <article className="product-card" key={product.id}>
               <Link
                 className="product-image-wrap"
@@ -155,7 +220,7 @@ export default function ProductCatalog({
                 {product.image?.url ? (
                   <img
                     src={product.image.url}
-                    alt={product.image.alt}
+                    alt={product.image.alt || product.name}
                   />
                 ) : (
                   <div
@@ -163,9 +228,9 @@ export default function ProductCatalog({
                     aria-label="No product image"
                   >
                     <span>
-                      {product.categoryNames[0] === "Apparel"
+                      {product.categoryNames?.[0] === "Apparel"
                         ? "👕"
-                        : product.categoryNames[0] === "Desk & Tech"
+                        : product.categoryNames?.[0] === "Desk & Tech"
                           ? "🖥️"
                           : "🥔"}
                     </span>
@@ -182,8 +247,7 @@ export default function ProductCatalog({
 
               <div className="product-card-body">
                 <div className="product-card-category">
-                  {product.categoryNames.join(" · ") ||
-                    "OnionFrys"}
+                  {product.categoryNames?.join(" · ") || "OnionFrys"}
                 </div>
 
                 <Link
@@ -201,10 +265,7 @@ export default function ProductCatalog({
                 <div className="product-card-bottom">
                   <div>
                     <strong>
-                      {formatPrice(
-                        product.price,
-                        product.currency
-                      )}
+                      {formatPrice(product.price, product.currency)}
                     </strong>
 
                     {product.compare_at_price &&
@@ -232,13 +293,23 @@ export default function ProductCatalog({
             </article>
           ))}
         </div>
-      ) : (
+      ) : !loading ? (
         <div className="catalog-empty">
           <span>🥔</span>
           <h2>No products found</h2>
-          <p>
-            Try another search or clear your filters.
-          </p>
+          <p>Try another search or clear your filters.</p>
+        </div>
+      ) : null}
+
+      {hasMore && products.length > 0 && (
+        <div className="catalog-load-more">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore || loading}
+          >
+            {loadingMore ? "Loading..." : "Load more products"}
+          </button>
         </div>
       )}
     </>
