@@ -9,7 +9,7 @@ import { CartLink } from "@/components/cart-controls";
 import "./homepage.css";
 import "./homepage-reference.css";
 
-export const dynamic = "force-dynamic"; 
+export const dynamic = "force-dynamic";
 
 function OnionLogo() {
   return (
@@ -19,7 +19,9 @@ function OnionLogo() {
         <path d="M20 6 C18 1 18 1 18 1 M20 7 C23 2 25 2 25 2 M20 7 C14 3 12 4 12 4" />
         <path d="M20 12 C16 18 14 21 14 26 C14 30 16 33 20 34 C24 33 26 30 26 26 C26 21 24 18 20 12Z" />
       </svg>
-      <span>Onion<span>Frys</span></span>
+      <span>
+        Onion<span>Frys</span>
+      </span>
     </Link>
   );
 }
@@ -69,7 +71,7 @@ export default async function HomePage() {
 
   const { products = [], categories = [] } = await getCatalogue({
     page: 1,
-    pageSize: 4,
+    pageSize: 16,
     sort: "featured",
   });
 
@@ -79,11 +81,17 @@ export default async function HomePage() {
         <OnionLogo />
 
         <nav className="reference-desktop-nav" aria-label="Main navigation">
-          <Link className="reference-active" href="/">Home</Link>
+          <Link className="reference-active" href="/">
+            Home
+          </Link>
+
           <Link href="/products">Products</Link>
 
           <details className="reference-category-menu">
-            <summary>Categories <span>⌄</span></summary>
+            <summary>
+              Categories <span>⌄</span>
+            </summary>
+
             <div className="reference-category-dropdown">
               {categories.map((category) => (
                 <Link
@@ -93,12 +101,15 @@ export default async function HomePage() {
                   {category.name}
                 </Link>
               ))}
+
               <Link href="/products">All products</Link>
             </div>
           </details>
 
           <Link href="/#about">About</Link>
-          <Link href="/account/wishlist">Wishlist <span>♡</span></Link>
+          <Link href="/account/wishlist">
+            Wishlist <span>♡</span>
+          </Link>
         </nav>
 
         <form className="reference-search" action="/products">
@@ -108,7 +119,9 @@ export default async function HomePage() {
             placeholder="Search products..."
             aria-label="Search products"
           />
-          <button type="submit" aria-label="Search">⌕</button>
+          <button type="submit" aria-label="Search">
+            ⌕
+          </button>
         </form>
 
         <Link
@@ -123,9 +136,11 @@ export default async function HomePage() {
 
         <details className="reference-mobile-menu">
           <summary aria-label="Open navigation">☰</summary>
+
           <div className="reference-mobile-dropdown">
             <Link href="/">Home</Link>
             <Link href="/products">Products</Link>
+
             {categories.map((category) => (
               <Link
                 key={category.id}
@@ -134,7 +149,9 @@ export default async function HomePage() {
                 {category.name}
               </Link>
             ))}
+
             <Link href="/account/wishlist">Wishlist</Link>
+
             <Link href={user ? "/account" : "/login"}>
               {user ? "My account" : "Sign in"}
             </Link>
@@ -150,22 +167,44 @@ export default async function HomePage() {
           savedProductIds={savedProductIds}
         />
 
-        <section className="reference-benefits" aria-label="Shopping benefits">
+        <section
+          className="reference-benefits"
+          aria-label="Shopping benefits"
+        >
           <div>
             <span className="reference-benefit-icon">🚚</span>
-            <p><strong>Fast Delivery</strong><br />Across UAE</p>
+            <p>
+              <strong>Fast Delivery</strong>
+              <br />
+              Across UAE
+            </p>
           </div>
+
           <div>
             <span className="reference-benefit-icon">🛡️</span>
-            <p><strong>Secure Checkout</strong><br />(Simulated)</p>
+            <p>
+              <strong>Secure Checkout</strong>
+              <br />
+              Simulated checkout
+            </p>
           </div>
+
           <div>
             <span className="reference-benefit-icon">🎧</span>
-            <p><strong>Friendly Support</strong><br />Always Here</p>
+            <p>
+              <strong>Friendly Support</strong>
+              <br />
+              Always Here
+            </p>
           </div>
+
           <div>
             <span className="reference-benefit-icon">🌿</span>
-            <p><strong>Shop Sustainable</strong><br />Live Better</p>
+            <p>
+              <strong>Shop Sustainable</strong>
+              <br />
+              Live Better
+            </p>
           </div>
         </section>
 
