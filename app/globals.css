@@ -2875,6 +2875,36 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 
+.catalog-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 35px 0 10px;
+}
+
+.catalog-load-more button {
+  min-height: 44px;
+  padding: 0 25px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.catalog-load-more button:hover {
+  background: #365b3c;
+}
+
+.catalog-load-more button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+
+
 
 
 
