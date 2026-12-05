@@ -9,7 +9,7 @@ import { CartLink } from "@/components/cart-controls";
 import "./homepage.css";
 import "./homepage-reference.css";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic"; 
 
 function OnionLogo() {
   return (
