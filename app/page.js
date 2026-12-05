@@ -40,7 +40,11 @@ export default async function HomePage() {
     }
   }
 
-  const { products, categories } = await getCatalogue();
+  const { products, categories } = await getCatalogue({
+    page: 1,
+    pageSize: 6,
+    sort: "featured",
+  });
 
   return (
     <main className="site-shell home-storefront">
