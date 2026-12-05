@@ -1,15 +1,47 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct } from "@/app/admin/actions";
+import { createClient } from "@/lib/supabase/client";
 
 export default function AdminProductForm() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [images, setImages] = useState([]);
+  const [previews, setPreviews] = useState([]);
+
+  useEffect(() => {
+    const urls = images.map((file) => URL.createObjectURL(file));
+    setPreviews(urls);
+
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [images]);
+
+  function handleImageChange(event) {
+    const selected = Array.from(event.target.files || []);
+    const valid = selected.filter(
+      (file) =>
+        file.type.startsWith("image/") &&
+        file.size <= 5 * 1024 * 1024
+    );
+
+    if (valid.length !== selected.length) {
+      setMessage("Only image files up to 5 MB each are allowed.");
+    } else {
+      setMessage("");
+    }
+
+    setImages((current) => [...current, ...valid]);
+    event.target.value = "";
+  }
+
+  function removeImage(index) {
+    setImages((current) => current.filter((_, i) => i !== index));
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -17,20 +49,56 @@ export default function AdminProductForm() {
     setMessage("");
 
     const form = event.currentTarget;
+    const supabase = createClient();
+    let uploadedPaths = [];
+
+    if (!supabase) {
+      setMessage("Supabase is not configured.");
+      setLoading(false);
+      return;
+    }
 
     try {
+      // Upload selected images first.
+      for (const file of images) {
+        const safeName = file.name
+          .toLowerCase()
+          .replace(/[^a-z0-9.-]/g, "-");
+
+        const path = `products/${crypto.randomUUID()}-${safeName}`;
+
+        const { error } = await supabase.storage
+          .from("product-images")
+          .upload(path, file, {
+            cacheControl: "3600",
+            upsert: false,
+          });
+
+        if (error) throw new Error(error.message);
+
+        uploadedPaths.push(path);
+      }
+
       const result = await createProduct({
-        name: form.name.value,
-        slug: form.slug.value,
-        description: form.description.value,
-        price: form.price.value,
-        compare_at_price: form.compare_at_price.value,
-        currency: form.currency.value,
-        status: form.status.value,
-        is_featured: form.is_featured.checked,
+        name: form.elements.namedItem("name").value,
+        slug: form.elements.namedItem("slug").value,
+        description: form.elements.namedItem("description").value,
+        price: form.elements.namedItem("price").value,
+        compare_at_price: form.elements.namedItem("compare_at_price").value,
+        currency: form.elements.namedItem("currency").value,
+        status: form.elements.namedItem("status").value,
+        is_featured: form.elements.namedItem("is_featured").checked,
+        stock_quantity: form.elements.namedItem("stock_quantity").value,
+        image_paths: uploadedPaths,
       });
 
       if (!result.success) {
+        if (uploadedPaths.length) {
+          await supabase.storage
+            .from("product-images")
+            .remove(uploadedPaths);
+        }
+
         setMessage(result.message);
         return;
       }
@@ -38,8 +106,14 @@ export default function AdminProductForm() {
       setMessage("Product created successfully.");
       router.push("/admin/products");
       router.refresh();
-    } catch {
-      setMessage("Unable to create product. Please try again.");
+    } catch (error) {
+      if (uploadedPaths.length) {
+        await supabase.storage
+          .from("product-images")
+          .remove(uploadedPaths);
+      }
+
+      setMessage(error.message || "Unable to create product. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -59,20 +133,12 @@ export default function AdminProductForm() {
         <div className="admin-product-form-fields">
           <label className="admin-product-field">
             <span>Product name <b>*</b></span>
-            <input
-              name="name"
-              placeholder="e.g. Everyday Essential Tee"
-              required
-            />
+            <input name="name" placeholder="e.g. Everyday Essential Tee" required />
           </label>
 
           <label className="admin-product-field">
             <span>Product slug <b>*</b></span>
-            <input
-              name="slug"
-              placeholder="everyday-essential-tee"
-              required
-            />
+            <input name="slug" placeholder="everyday-essential-tee" required />
             <small>Used in the product page URL.</small>
           </label>
 
@@ -92,6 +158,58 @@ export default function AdminProductForm() {
         <div className="admin-product-form-section-heading">
           <span className="admin-product-section-number">02</span>
           <div>
+            <h2>Product images</h2>
+            <p>Upload one or more product images.</p>
+          </div>
+        </div>
+
+        <div className="admin-product-form-fields">
+          <label className="admin-product-field admin-product-field-full">
+            <span>Choose images</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageChange}
+            />
+            <small>Maximum 5 MB per image.</small>
+          </label>
+
+          {previews.length > 0 && (
+            <div className="admin-product-field-full">
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                {previews.map((src, index) => (
+                  <div key={`${src}-${index}`} style={{ width: 110 }}>
+                    <img
+                      src={src}
+                      alt={`Product preview ${index + 1}`}
+                      style={{
+                        width: 110,
+                        height: 110,
+                        objectFit: "cover",
+                        borderRadius: 8,
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => removeImage(index)}
+                      style={{ marginTop: 6 }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="admin-product-form-section">
+        <div className="admin-product-form-section-heading">
+          <span className="admin-product-section-number">03</span>
+          <div>
             <h2>Pricing</h2>
             <p>Set your selling price and optional original price.</p>
           </div>
@@ -100,25 +218,12 @@ export default function AdminProductForm() {
         <div className="admin-product-form-fields">
           <label className="admin-product-field">
             <span>Selling price <b>*</b></span>
-            <input
-              name="price"
-              type="number"
-              min="0.01"
-              step="0.01"
-              placeholder="24.00"
-              required
-            />
+            <input name="price" type="number" min="0.01" step="0.01" placeholder="24.00" required />
           </label>
 
           <label className="admin-product-field">
             <span>Compare-at price</span>
-            <input
-              name="compare_at_price"
-              type="number"
-              min="0.01"
-              step="0.01"
-              placeholder="29.00"
-            />
+            <input name="compare_at_price" type="number" min="0.01" step="0.01" placeholder="29.00" />
             <small>Optional. Must be higher than the selling price.</small>
           </label>
 
@@ -134,7 +239,32 @@ export default function AdminProductForm() {
 
       <section className="admin-product-form-section">
         <div className="admin-product-form-section-heading">
-          <span className="admin-product-section-number">03</span>
+          <span className="admin-product-section-number">04</span>
+          <div>
+            <h2>Inventory</h2>
+            <p>Set the starting stock quantity for this product.</p>
+          </div>
+        </div>
+
+        <div className="admin-product-form-fields">
+          <label className="admin-product-field">
+            <span>Initial stock quantity</span>
+            <input
+              name="stock_quantity"
+              type="number"
+              min="0"
+              step="1"
+              defaultValue="0"
+              required
+            />
+            <small>Enter the number of units currently available.</small>
+          </label>
+        </div>
+      </section>
+
+      <section className="admin-product-form-section">
+        <div className="admin-product-form-section-heading">
+          <span className="admin-product-section-number">05</span>
           <div>
             <h2>Publishing</h2>
             <p>Choose whether this product is visible on your storefront.</p>
@@ -162,12 +292,7 @@ export default function AdminProductForm() {
 
       <div className="admin-product-form-footer">
         <p>Fields marked * are required.</p>
-
-        <button
-          className="button primary"
-          type="submit"
-          disabled={loading}
-        >
+        <button className="button primary" type="submit" disabled={loading}>
           {loading ? "Creating product..." : "Create product"}
         </button>
       </div>
