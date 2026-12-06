@@ -6,7 +6,7 @@ import WishlistButton from "@/components/wishlist-button";
 
 function ProductCard({ product, initialSaved }) {
   return (
-    <article className="reference-product-card">
+    <article className="of-product-card">
       <div className="reference-product-image">
         <Link
           href={`/products/${product.slug}`}
@@ -54,36 +54,67 @@ function ProductCard({ product, initialSaved }) {
   );
 }
 
+function SectionHeading({ title, subtitle }) {
+  return (
+    <div className="of-home-section-heading">
+      <div>
+        <h2>{title}</h2>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
+
+      <Link href="/products">
+        Explore all products →
+      </Link>
+    </div>
+  );
+}
+
 function ProductSection({
   title,
   subtitle,
   products,
   savedIds,
+  layout,
 }) {
   if (!products.length) return null;
 
   return (
-    <section className="reference-trending">
-      <div className="reference-trending-heading">
-        <div>
-          <h2>{title}</h2>
-          {subtitle && <p>{subtitle}</p>}
-        </div>
+    <section className="of-home-section">
+      <SectionHeading
+        title={title}
+        subtitle={subtitle}
+      />
 
-        <Link href="/products">
-          View All Products <span>→</span>
-        </Link>
-      </div>
-
-      <div className="reference-product-grid">
-        {products.map((product) => (
+      {layout === "featured" ? (
+        <div className="of-featured-layout">
           <ProductCard
-            key={product.id}
-            product={product}
-            initialSaved={savedIds.has(product.id)}
+            product={products[0]}
+            initialSaved={savedIds.has(products[0].id)}
           />
-        ))}
-      </div>
+
+          {products.length > 1 && (
+            <div className="of-featured-side">
+              {products.slice(1).map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  initialSaved={savedIds.has(product.id)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className={layout}>
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              initialSaved={savedIds.has(product.id)}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -94,57 +125,46 @@ export default function HomeProducts({
 }) {
   const savedIds = new Set(savedProductIds);
 
-  const suggestions = products.slice(0, 4);
-
-  const featured = products
-    .filter((product) => product.is_featured)
-    .slice(0, 4);
-
-  const featuredIds = new Set(featured.map((product) => product.id));
-
-  const trending = products
-    .filter((product) => !featuredIds.has(product.id))
-    .slice(0, 4);
-
-  const usedIds = new Set([
-    ...suggestions.map((product) => product.id),
-    ...featured.map((product) => product.id),
-    ...trending.map((product) => product.id),
-  ]);
-
-  const crowdFavourites = products
-    .filter((product) => !usedIds.has(product.id))
-    .slice(0, 4);
+  const featured = products.slice(0, 3);
+  const explore = products.slice(3, 7);
+  const best = products.slice(7, 11);
+  const newest = products.slice(11, 15);
 
   return (
-    <>
-      <ProductSection
-        title="OnionFrys Suggestions"
-        subtitle="A few things we think you'll love."
-        products={suggestions}
-        savedIds={savedIds}
-      />
+    <div className="of-home-products">
 
       <ProductSection
         title="Featured Finds"
-        subtitle="Handpicked products from OnionFrys."
+        subtitle="A few good things worth a closer look."
         products={featured}
         savedIds={savedIds}
+        layout="featured"
       />
 
       <ProductSection
-        title="Trending Picks"
-        subtitle="More things worth checking out."
-        products={trending}
+        title="Explore the Collection"
+        subtitle="Useful little upgrades. Unexpected favourites."
+        products={explore}
         savedIds={savedIds}
+        layout="of-explore-grid"
       />
 
       <ProductSection
-        title="Crowd Favourites"
-        subtitle="Discover more from our collection."
-        products={crowdFavourites}
+        title="Best of OnionFrys"
+        subtitle="The pieces that make everyday life a little better."
+        products={best}
         savedIds={savedIds}
+        layout="of-best-grid"
       />
-    </>
+
+      <ProductSection
+        title="New at OnionFrys"
+        subtitle="More to discover from the collection."
+        products={newest}
+        savedIds={savedIds}
+        layout="of-new-grid"
+      />
+
+    </div>
   );
 }
