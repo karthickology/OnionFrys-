@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCatalogue } from "@/lib/catalog";
-import AdminHomepageManager from "@/components/admin-homepage-manager";
+import AdminHomepageManager from "@/components/admin-homepage-manager"; 
 
 export const dynamic = "force-dynamic";
 
