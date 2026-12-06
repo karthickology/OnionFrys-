@@ -1,299 +1,129 @@
 
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import ProductCatalog from "@/components/product-catalog";
+import { getCatalogue } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
-function formatProductPrice(price, currency) {
-  return new Intl.NumberFormat("en-AE", {
-    style: "currency",
-    currency: currency || "AED",
-  }).format(Number(price) || 0);
-}
-
-export default async function AdminProductsPage({ searchParams }) {
-  const supabase = await createClient();
-
-  if (!supabase) {
-    redirect("/login?next=/admin/products");
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login?next=/admin/products");
-  }
-
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-
-  if (isAdmin !== true) {
-    redirect("/admin");
-  }
-
+export default async function ProductsPage({ searchParams }) {
   const params = await searchParams;
-  const search = String(params?.search || "").trim();
-  const activeStatus = String(params?.status || "all");
+  const selectedCategory = params?.category || "";
 
-  const { data: products, error } = await supabase
-    .from("products")
-    .select(`
-      id,
-      name,
-      slug,
-      price,
-      currency,
-      status,
-      is_featured,
-      created_at
-    `)
-    .order("created_at", { ascending: false });
+  let catalogue = {
+    products: [],
+    categories: [],
+    total: 0,
+    hasMore: false,
+  };
 
-  const allProducts = products || [];
+  let error = null;
 
-  const totalProducts = allProducts.length;
-  const publishedProducts = allProducts.filter(
-    (product) => product.status === "published"
-  ).length;
-  const draftProducts = allProducts.filter(
-    (product) => product.status === "draft"
-  ).length;
-  const featuredProducts = allProducts.filter(
-    (product) => product.is_featured
-  ).length;
-
-  const filteredProducts = allProducts.filter((product) => {
-    const matchesSearch =
-      !search ||
-      product.name.toLowerCase().includes(search.toLowerCase()) ||
-      product.slug.toLowerCase().includes(search.toLowerCase());
-
-    const matchesStatus =
-      activeStatus === "all" ||
-      product.status === activeStatus;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  const tabs = [
-    { label: "All products", value: "all", count: totalProducts },
-    { label: "Published", value: "published", count: publishedProducts },
-    { label: "Drafts", value: "draft", count: draftProducts },
-  ];
+  try {
+    catalogue = await getCatalogue({
+      page: 1,
+      pageSize: 24,
+      category: selectedCategory,
+      sort: "featured",
+    });
+  } catch (err) {
+    error = err.message || "Unable to load the catalogue.";
+  }
 
   return (
-    <main className="admin-products-page">
-      <div className="admin-page-heading">
-        <div>
-          <div className="eyebrow">CATALOGUE MANAGEMENT</div>
-          <h1 className="admin-title">Products</h1>
-          <p className="muted">
-            Manage your product catalogue, pricing and publication status.
-          </p>
-        </div>
-
-        <Link
-          href="/admin/products/new"
-          className="button primary"
-        >
-          + Add product
+    <main className="catalog-page of-catalog-page">
+      <header className="catalog-topbar of-catalog-header">
+        <Link className="catalog-brand" href="/" aria-label="OnionFrys home">
+          onion<span>frys.</span>
         </Link>
-      </div>
 
-      {error ? (
-        <div className="admin-panel">
-          <p>Unable to load products: {error.message}</p>
-        </div>
-      ) : (
-        <>
-          <div className="admin-product-stats">
-            <div className="admin-stat-card">
-              <span>Total products</span>
-              <strong>{totalProducts}</strong>
-              <small>Products in your catalogue</small>
-            </div>
+        <nav aria-label="Main navigation">
+          <Link href="/">Home</Link>
+          <Link className="of-catalog-active-link" href="/products">
+            Shop
+          </Link>
+          <Link className="catalog-compare-nav" href="/compare">
+            Compare
+          </Link>
+          <Link href="/account">My account</Link>
+        </nav>
+      </header>
 
-            <div className="admin-stat-card">
-              <span>Published</span>
-              <strong>{publishedProducts}</strong>
-              <small>Visible on your storefront</small>
-            </div>
+      <section className="catalog-intro of-catalog-intro">
+        <div className="of-catalog-intro-copy">
+          <span className="of-catalog-kicker">
+            THE ONIONFRYS COLLECTION
+          </span>
 
-            <div className="admin-stat-card">
-              <span>Drafts</span>
-              <strong>{draftProducts}</strong>
-              <small>Not published</small>
-            </div>
+          <h1>
+            Find your
+            <br />
+            <em>next thing.</em>
+          </h1>
 
-            <div className="admin-stat-card">
-              <span>Featured</span>
-              <strong>{featuredProducts}</strong>
-              <small>Featured products</small>
-            </div>
+          <p>
+            Useful things, odd things, and a few things you didn't
+            know you needed.
+          </p>
+
+          <div className="of-catalog-intro-note">
+            <span className="of-catalog-note-dot" />
+            A considered collection of everyday finds.
           </div>
+        </div>
 
-          <section className="admin-panel">
-            <div className="admin-panel-heading">
-              <div>
-                <h2>Product catalogue</h2>
-                <p className="muted">
-                  View and organize all your store products.
-                </p>
-              </div>
-              <span className="admin-result-count">
-                {filteredProducts.length} products
-              </span>
-            </div>
+        <div className="of-catalog-intro-art" aria-hidden="true">
+          <span className="of-catalog-art-orbit of-catalog-art-orbit-one" />
+          <span className="of-catalog-art-orbit of-catalog-art-orbit-two" />
+          <span className="of-catalog-art-center">of.</span>
+          <span className="of-catalog-art-caption">
+            GOOD THINGS
+            <br />
+            ODD ENERGY.
+          </span>
+          <span className="of-catalog-art-index">01 / THE EDIT</span>
+        </div>
+      </section>
 
-            <div className="admin-product-tabs">
-              {tabs.map((tab) => (
-                <Link
-                  key={tab.value}
-                  href={`/admin/products?status=${tab.value}&search=${encodeURIComponent(search)}`}
-                  className={
-                    activeStatus === tab.value
-                      ? "admin-product-tab active"
-                      : "admin-product-tab"
-                  }
-                >
-                  {tab.label}
-                  <span>{tab.count}</span>
-                </Link>
-              ))}
-            </div>
+      <section className="catalog-content of-catalog-content">
+        <div className="of-catalog-section-heading">
+          <div>
+            <span className="of-catalog-kicker">THE COLLECTION</span>
+            <h2>Objects worth discovering.</h2>
+          </div>
+          <span className="of-catalog-heading-side">
+            A little different. A little useful.
+          </span>
+        </div>
 
-            <form
-              action="/admin/products"
-              method="GET"
-              className="admin-product-toolbar"
-            >
-              <input
-                type="hidden"
-                name="status"
-                value={activeStatus}
-              />
+        {error ? (
+          <div className="catalog-notice" role="alert">
+            <strong>Catalogue temporarily unavailable.</strong>
+            <p>{error}</p>
+          </div>
+        ) : (
+          <ProductCatalog
+            products={catalogue.products}
+            categories={catalogue.categories}
+            initialCategory={selectedCategory}
+            initialTotal={catalogue.total}
+            initialHasMore={catalogue.hasMore}
+          />
+        )}
+      </section>
 
-              <input
-                type="search"
-                name="search"
-                defaultValue={search}
-                placeholder="Search by product name or slug..."
-                aria-label="Search products"
-              />
+      <footer className="catalog-footer of-catalog-footer">
+        <div>
+          <Link className="of-catalog-footer-brand" href="/">
+            onion<span>frys.</span>
+          </Link>
+          <p>Good things. Odd energy.</p>
+        </div>
 
-              <button className="button secondary" type="submit">
-                Search
-              </button>
-
-              {search && (
-                <Link
-                  href={`/admin/products?status=${activeStatus}`}
-                  className="admin-clear-search"
-                >
-                  Clear
-                </Link>
-              )}
-            </form>
-
-            <div className="admin-table-scroll">
-              <table className="admin-products-table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Featured</th>
-                    <th>Date added</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {filteredProducts.map((product) => (
-                    <tr key={product.id}>
-                      <td>
-                        <div className="admin-product-identity">
-                          <div className="admin-product-placeholder">
-                            {product.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <strong>{product.name}</strong>
-                            <small>{product.slug}</small>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td>
-                        <strong>
-                          {formatProductPrice(
-                            product.price,
-                            product.currency
-                          )}
-                        </strong>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`admin-status-pill ${
-                            product.status === "published"
-                              ? "published"
-                              : "draft"
-                          }`}
-                        >
-                          {product.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        {product.is_featured ? (
-                          <span className="admin-featured-label">
-                            Featured
-                          </span>
-                        ) : (
-                          <span className="admin-muted-label">
-                            Standard
-                          </span>
-                        )}
-                      </td>
-
-                      <td>
-                        {new Date(product.created_at).toLocaleDateString(
-                          "en-GB",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          }
-                        )}
-                      </td>
-
-                      <td>
-                        <Link
-                          href={`/admin/products/${product.slug}`}
-                          className="admin-table-action"
-                        >
-                          View
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {filteredProducts.length === 0 && (
-                <div className="admin-empty-state">
-                  <h3>No products found</h3>
-                  <p className="muted">
-                    Try another search or change the selected status.
-                  </p>
-                </div>
-              )}
-            </div>
-          </section>
-        </>
-      )}
+        <div className="of-catalog-footer-bottom">
+          <span>Find your next thing.</span>
+          <Link href="/">Back home ↗</Link>
+        </div>
+      </footer>
     </main>
   );
 }
