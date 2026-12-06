@@ -18,6 +18,7 @@ const navigation = [
     items: [
       { label: "Marketing", href: "/admin/marketing", icon: "↗" },
       { label: "Promotions", href: "/admin/promotions", icon: "▧" },
+      { label: "Homepage", href: "/admin/homepage", icon: "⌂" },
       { label: "Analytics", href: "/admin/analytics", icon: "▤" },
       { label: "Automations", href: "/admin/automations", icon: "◷" },
     ],
@@ -45,7 +46,6 @@ export default function AdminLayout({ children }) {
         {navigation.map((group) => (
           <div className="admin-nav-group" key={group.heading}>
             <p className="admin-nav-heading">{group.heading}</p>
-
             {group.items.map((item) =>
               item.upcoming ? (
                 <div
@@ -87,7 +87,6 @@ export default function AdminLayout({ children }) {
             </span>
             <p>Store management workspace</p>
           </div>
-
           <Link href="/" className="admin-view-store">
             View store ↗
           </Link>
