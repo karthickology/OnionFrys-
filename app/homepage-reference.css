@@ -2905,3 +2905,142 @@
 
 
 
+
+
+/* =========================================
+   BEST OF ONIONFRYS — MOBILE CARD FIX
+   Only affects this section
+========================================= */
+
+@media (max-width: 700px) {
+  .of-editorial-best {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 58px;
+    overflow: hidden;
+  }
+
+  .of-editorial-best .of-editorial-section-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .of-editorial-best .of-editorial-section-heading h2 {
+    font-size: clamp(27px, 7vw, 32px);
+    line-height: 1.1;
+  }
+
+  .of-editorial-best .of-editorial-section-heading > a {
+    flex-shrink: 0;
+    padding-bottom: 3px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .of-editorial-best-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 13px;
+    width: 100%;
+    padding: 2px 2px 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .of-editorial-best-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .of-editorial-best-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    border: 1px solid #e9e9e4;
+    border-radius: 15px;
+    background: #fff;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
+
+  .of-editorial-best-image {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f4f4f0;
+  }
+
+  .of-editorial-best-image > .of-editorial-image {
+    width: 100%;
+    height: 100%;
+  }
+
+  .of-editorial-best-image .of-editorial-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .of-editorial-best-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 15px;
+  }
+
+  .of-editorial-best-copy h3 {
+    min-height: 38px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .of-editorial-best-copy p {
+    margin: 7px 0 15px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .of-editorial-best-copy .of-editorial-add {
+    width: 100%;
+    min-height: 42px;
+    margin-top: auto;
+    border-radius: 24px;
+    font-size: 12px;
+  }
+
+  .of-editorial-best .of-editorial-wishlist {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+/* Smaller phones */
+@media (max-width: 380px) {
+  .of-editorial-best-row {
+    grid-auto-columns: 88%;
+    gap: 11px;
+  }
+
+  .of-editorial-best-copy {
+    padding: 13px;
+  }
+
+  .of-editorial-best-copy h3 {
+    font-size: 13px;
+  }
+}
+
+
+
