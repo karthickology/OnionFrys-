@@ -1,226 +1,337 @@
 
 import Link from "next/link";
 import { formatPrice } from "@/lib/format-price";
-import WishlistButton from "@/components/wishlist-button";
 import { AddToCartButton } from "@/components/cart-controls";
+import WishlistButton from "@/components/wishlist-button";
 
-function ProductCard({ product, initialSaved }) {
-  const price = Number(product.price);
-  const comparePrice = Number(product.compare_at_price);
+function ProductImage({ product, className = "" }) {
+  return (
+    <Link
+      href={`/products/${product.slug}`}
+      className={`of-editorial-image ${className}`}
+      aria-label={`View ${product.name}`}
+    >
+      {product.image?.url ? (
+        <img
+          src={product.image.url}
+          alt={product.image.alt || product.name}
+        />
+      ) : (
+        <div className="of-editorial-placeholder">
+          OnionFrys.
+        </div>
+      )}
+    </Link>
+  );
+}
 
-  const hasDiscount =
-    product.compare_at_price != null &&
-    Number.isFinite(comparePrice) &&
-    comparePrice > price;
+function WishlistControl({ product, savedIds }) {
+  return (
+    <div className="of-editorial-wishlist">
+      <WishlistButton
+        productId={product.id}
+        initialSaved={savedIds.has(product.id)}
+      />
+    </div>
+  );
+}
 
-  const currency = product.currency || "USD";
+function ProductActions({ product }) {
+  return (
+    <div className="of-editorial-actions">
+      <AddToCartButton
+        product={product}
+        className="of-editorial-add"
+      />
+      <Link
+        href={`/products/${product.slug}`}
+        className="of-editorial-learn"
+      >
+        View details →
+      </Link>
+    </div>
+  );
+}
+
+/* 3. Featured Finds */
+
+function FeaturedFind({ product, savedIds }) {
+  if (!product) return null;
 
   return (
-    <article className="home-product-card of-clean-product-card">
-      <div className="home-product-image of-clean-product-image">
-        <Link
-          href={`/products/${product.slug}`}
-          className="of-clean-product-image-link"
-          aria-label={`View ${product.name}`}
-        >
-          {product.image?.url ? (
-            <img
-              src={product.image.url}
-              alt={product.image.alt || product.name}
-            />
-          ) : (
-            <div className="home-product-placeholder">
-              <span className="home-product-placeholder-mark">
-                onion<span>frys.</span>
-              </span>
-              <span className="home-product-placeholder-caption">
-                SOMETHING DIFFERENT
-              </span>
-            </div>
-          )}
-        </Link>
-
-        {hasDiscount && (
-          <span className="home-product-badge">
-            SPECIAL PRICE
-          </span>
-        )}
-
-        <div className="of-clean-wishlist">
-          <WishlistButton
-            productId={product.id}
-            initialSaved={initialSaved}
-          />
-        </div>
+    <section className="of-editorial-featured">
+      <div className="of-editorial-featured-image">
+        <ProductImage product={product} />
+        <WishlistControl product={product} savedIds={savedIds} />
       </div>
 
-      <div className="home-product-info of-clean-product-info">
+      <div className="of-editorial-featured-copy">
+        <span className="of-editorial-kicker">FEATURED FINDS</span>
+        <h2>{product.name}</h2>
+
+        <p>
+          {product.description ||
+            "A thoughtful find for the things you do every day."}
+        </p>
+
+        <strong className="of-editorial-price">
+          {formatPrice(product.price, product.currency)}
+        </strong>
+
+        <ProductActions product={product} />
+      </div>
+    </section>
+  );
+}
+
+/* 4. Explore the Collection */
+
+function ExploreTile({ product, number, savedIds }) {
+  return (
+    <article className="of-editorial-explore-tile">
+      <div className="of-editorial-explore-image">
+        <ProductImage product={product} />
+        <WishlistControl product={product} savedIds={savedIds} />
+      </div>
+
+      <div className="of-editorial-tile-copy">
+        <span>{number}</span>
+        <div>
+          <h3>
+            <Link href={`/products/${product.slug}`}>
+              {product.name}
+            </Link>
+          </h3>
+          <p>{formatPrice(product.price, product.currency)}</p>
+        </div>
         <Link
           href={`/products/${product.slug}`}
-          className="of-clean-product-name"
+          className="of-editorial-arrow"
+          aria-label={`Explore ${product.name}`}
         >
-          {product.name}
+          ↗
         </Link>
+      </div>
+    </article>
+  );
+}
 
-        <div className="of-clean-price-row">
-          <strong>
-            {formatPrice(price, currency)}
-          </strong>
+/* 5. Best of OnionFrys */
 
-          {hasDiscount && (
-            <del>
-              {formatPrice(comparePrice, currency)}
-            </del>
-          )}
-        </div>
+function BestProductCard({ product, savedIds }) {
+  return (
+    <article className="of-editorial-best-card">
+      <div className="of-editorial-best-image">
+        <ProductImage product={product} />
+        <WishlistControl product={product} savedIds={savedIds} />
+      </div>
 
+      <div className="of-editorial-best-copy">
+        <h3>
+          <Link href={`/products/${product.slug}`}>
+            {product.name}
+          </Link>
+        </h3>
+        <p>{formatPrice(product.price, product.currency)}</p>
         <AddToCartButton
           product={product}
-          className="of-clean-add-button"
+          className="of-editorial-add"
         />
       </div>
     </article>
   );
 }
 
-function ProductGrid({
-  products = [],
-  savedIds,
-}) {
+/* 6. Made for Your Space */
+
+function SpaceFeature({ product }) {
+  if (!product) return null;
+
   return (
-    <div className="home-product-grid">
-      {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          initialSaved={savedIds.has(product.id)}
-        />
-      ))}
-    </div>
+    <section className="of-editorial-space">
+      <ProductImage product={product} />
+
+      <div className="of-editorial-space-overlay">
+        <span className="of-editorial-kicker">MADE FOR YOUR SPACE</span>
+        <h2>A little more you.</h2>
+        <p>
+          Thoughtful finds that make your everyday spaces feel better.
+        </p>
+        <Link href={`/products/${product.slug}`}>
+          Discover the collection →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/* 7. New at OnionFrys */
+
+function NewShowcase({ products, savedIds }) {
+  if (!products.length) return null;
+
+  return (
+    <section className="of-editorial-new">
+      <div className="of-editorial-section-heading">
+        <div>
+          <span className="of-editorial-kicker">JUST A LITTLE SOMETHING NEW</span>
+          <h2>New at OnionFrys.</h2>
+        </div>
+
+        <Link href="/products">Explore all products →</Link>
+      </div>
+
+      <div className="of-editorial-new-grid">
+        {products.map((product, index) => (
+          <article
+            className={`of-editorial-new-card of-editorial-new-card-${index + 1}`}
+            key={product.id}
+          >
+            <div className="of-editorial-new-image">
+              <ProductImage product={product} />
+              <WishlistControl product={product} savedIds={savedIds} />
+            </div>
+
+            <div className="of-editorial-new-copy">
+              <div>
+                <h3>
+                  <Link href={`/products/${product.slug}`}>
+                    {product.name}
+                  </Link>
+                </h3>
+                <p>{formatPrice(product.price, product.currency)}</p>
+              </div>
+
+              <AddToCartButton
+                product={product}
+                className="of-editorial-add"
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* 8. The Details Matter */
+
+function DetailsFeature({ product }) {
+  if (!product) return null;
+
+  return (
+    <section className="of-editorial-details">
+      <div className="of-editorial-details-copy">
+        <span className="of-editorial-kicker">THE DETAILS MATTER</span>
+        <h2>Good design lives in the little things.</h2>
+        <p>
+          The small details make the difference. Take a closer look
+          at something worth keeping around.
+        </p>
+        <Link href={`/products/${product.slug}`}>
+          Take a closer look →
+        </Link>
+      </div>
+
+      <div className="of-editorial-details-image">
+        <ProductImage product={product} />
+      </div>
+    </section>
   );
 }
 
 export default function HomeProducts({
   products = [],
-  categories = [],
   savedProductIds = [],
 }) {
+  if (!products.length) return null;
+
   const savedIds = new Set(savedProductIds);
 
+  const featured =
+    products.find((product) => product.is_featured) || products[0];
+
+  const remaining = products.filter(
+    (product) => product.id !== featured.id
+  );
+
+  const exploreProducts = remaining.slice(0, 3);
+  const bestProducts = remaining.slice(0, 6);
+
+  const spaceProduct =
+    remaining[3] || remaining[0] || featured;
+
+  const newProducts = remaining.slice(-2);
+
+  const detailsProduct =
+    remaining[4] ||
+    remaining[remaining.length - 1] ||
+    featured;
+
   return (
-    <>
-      <section className="home-section home-drop-section">
-        <div className="home-section-heading">
-          <div>
-            <span className="home-section-eyebrow">
-              THE LATEST EDIT
-            </span>
-            <h2>
-              Just dropped<span>.</span>
-            </h2>
-          </div>
+    <div className="of-editorial-home">
 
-          <Link href="/products">
-            View all products ↗
-          </Link>
-        </div>
+      <FeaturedFind
+        product={featured}
+        savedIds={savedIds}
+      />
 
-        {products.length > 0 ? (
-          <ProductGrid
-            products={products.slice(0, 6)}
-            savedIds={savedIds}
-          />
-        ) : (
-          <p>New products are coming soon.</p>
-        )}
-      </section>
-
-      <div
-        className="home-brand-strip"
-        aria-label="OnionFrys brand message"
-      >
-        <span>GOOD THINGS.</span>
-        <i>✳</i>
-        <span>ODD ENERGY.</span>
-        <i>✳</i>
-        <span>FIND YOUR DIFFERENT.</span>
-        <i>✳</i>
-        <span>ONIONFRYS.</span>
-      </div>
-
-      {categories.length > 0 && (
-        <section className="home-section home-vibe-section">
-          <div className="home-section-heading">
+      {exploreProducts.length > 0 && (
+        <section className="of-editorial-explore">
+          <div className="of-editorial-section-heading">
             <div>
-              <span className="home-section-eyebrow">
-                EXPLORE YOUR STYLE
-              </span>
-              <h2>
-                Find your vibe<span>.</span>
-              </h2>
+              <span className="of-editorial-kicker">EXPLORE</span>
+              <h2>Find something unexpected.</h2>
             </div>
 
-            <Link href="/products">
-              All collections ↗
-            </Link>
+            <Link href="/products">View all products →</Link>
           </div>
 
-          <div className="home-vibe-grid">
-            {categories.map((category, index) => (
-              <Link
-                key={category.id}
-                href={`/products?category=${encodeURIComponent(
-                  category.slug
-                )}`}
-                className={`home-vibe-card home-vibe-${index % 4}`}
-              >
-                <span className="home-vibe-number">
-                  0{index + 1}
-                </span>
-
-                <span className="home-vibe-name">
-                  {category.name}
-                </span>
-
-                <span className="home-vibe-arrow">↗</span>
-              </Link>
+          <div className="of-editorial-explore-grid">
+            {exploreProducts.map((product, index) => (
+              <ExploreTile
+                key={product.id}
+                product={product}
+                number={`0${index + 1}`}
+                savedIds={savedIds}
+              />
             ))}
           </div>
         </section>
       )}
 
-      <section className="home-campaign-banner">
-        <div>
-          <span>GOOD THINGS. ODD ENERGY.</span>
-          <h2>Different looks good on you.</h2>
-          <Link href="/products">
-            Find your next favourite ↗
-          </Link>
-        </div>
+      {bestProducts.length > 0 && (
+        <section className="of-editorial-best">
+          <div className="of-editorial-section-heading">
+            <div>
+              <span className="of-editorial-kicker">THE ONIONFRYS EDIT</span>
+              <h2>Best of OnionFrys.</h2>
+            </div>
 
-        <div className="home-campaign-symbol">O.</div>
-      </section>
+            <Link href="/products">Shop everything →</Link>
+          </div>
 
-      <section className="home-story-section">
-        <span className="home-section-eyebrow">
-          A LITTLE ABOUT US
-        </span>
+          <div className="of-editorial-best-row">
+            {bestProducts.map((product) => (
+              <BestProductCard
+                key={product.id}
+                product={product}
+                savedIds={savedIds}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
-        <h2>
-          Not here to fit in.
-          <br />
-          Here to <em>stand out.</em>
-        </h2>
+      <SpaceFeature product={spaceProduct} />
 
-        <p>
-          Good things don't have to be ordinary. Discover something
-          different with OnionFrys.
-        </p>
+      <NewShowcase
+        products={newProducts.length ? newProducts : [featured]}
+        savedIds={savedIds}
+      />
 
-        <Link href="/products">
-          Explore OnionFrys ↗
-        </Link>
-      </section>
-    </>
+      <DetailsFeature product={detailsProduct} />
+
+    </div>
   );
 }
