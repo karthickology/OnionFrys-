@@ -1,5 +1,7 @@
 
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { getCatalogue } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format-price";
 import { AddToCartButton } from "@/components/cart-controls";
 import WishlistButton from "@/components/wishlist-button";
@@ -17,9 +19,7 @@ function ProductImage({ product, className = "" }) {
           alt={product.image.alt || product.name}
         />
       ) : (
-        <div className="of-editorial-placeholder">
-          OnionFrys.
-        </div>
+        <div className="of-editorial-placeholder">OnionFrys.</div>
       )}
     </Link>
   );
@@ -39,10 +39,7 @@ function WishlistControl({ product, savedIds }) {
 function ProductActions({ product }) {
   return (
     <div className="of-editorial-actions">
-      <AddToCartButton
-        product={product}
-        className="of-editorial-add"
-      />
+      <AddToCartButton product={product} className="of-editorial-add" />
       <Link
         href={`/products/${product.slug}`}
         className="of-editorial-learn"
@@ -52,8 +49,6 @@ function ProductActions({ product }) {
     </div>
   );
 }
-
-/* 3. Featured Finds */
 
 function FeaturedFind({ product, savedIds }) {
   if (!product) return null;
@@ -68,23 +63,18 @@ function FeaturedFind({ product, savedIds }) {
       <div className="of-editorial-featured-copy">
         <span className="of-editorial-kicker">FEATURED FINDS</span>
         <h2>{product.name}</h2>
-
         <p>
           {product.description ||
             "A thoughtful find for the things you do every day."}
         </p>
-
         <strong className="of-editorial-price">
           {formatPrice(product.price, product.currency)}
         </strong>
-
         <ProductActions product={product} />
       </div>
     </section>
   );
 }
-
-/* 4. Explore the Collection */
 
 function ExploreTile({ product, number, savedIds }) {
   return (
@@ -116,8 +106,6 @@ function ExploreTile({ product, number, savedIds }) {
   );
 }
 
-/* 5. Best of OnionFrys */
-
 function BestProductCard({ product, savedIds }) {
   return (
     <article className="of-editorial-best-card">
@@ -125,7 +113,6 @@ function BestProductCard({ product, savedIds }) {
         <ProductImage product={product} />
         <WishlistControl product={product} savedIds={savedIds} />
       </div>
-
       <div className="of-editorial-best-copy">
         <h3>
           <Link href={`/products/${product.slug}`}>
@@ -133,16 +120,11 @@ function BestProductCard({ product, savedIds }) {
           </Link>
         </h3>
         <p>{formatPrice(product.price, product.currency)}</p>
-        <AddToCartButton
-          product={product}
-          className="of-editorial-add"
-        />
+        <AddToCartButton product={product} className="of-editorial-add" />
       </div>
     </article>
   );
 }
-
-/* 6. Made for Your Space */
 
 function SpaceFeature({ product }) {
   if (!product) return null;
@@ -150,7 +132,6 @@ function SpaceFeature({ product }) {
   return (
     <section className="of-editorial-space">
       <ProductImage product={product} />
-
       <div className="of-editorial-space-overlay">
         <span className="of-editorial-kicker">MADE FOR YOUR SPACE</span>
         <h2>A little more you.</h2>
@@ -165,8 +146,6 @@ function SpaceFeature({ product }) {
   );
 }
 
-/* 7. New at OnionFrys */
-
 function NewShowcase({ products, savedIds }) {
   if (!products.length) return null;
 
@@ -174,10 +153,11 @@ function NewShowcase({ products, savedIds }) {
     <section className="of-editorial-new">
       <div className="of-editorial-section-heading">
         <div>
-          <span className="of-editorial-kicker">JUST A LITTLE SOMETHING NEW</span>
+          <span className="of-editorial-kicker">
+            JUST A LITTLE SOMETHING NEW
+          </span>
           <h2>New at OnionFrys.</h2>
         </div>
-
         <Link href="/products">Explore all products →</Link>
       </div>
 
@@ -191,7 +171,6 @@ function NewShowcase({ products, savedIds }) {
               <ProductImage product={product} />
               <WishlistControl product={product} savedIds={savedIds} />
             </div>
-
             <div className="of-editorial-new-copy">
               <div>
                 <h3>
@@ -201,7 +180,6 @@ function NewShowcase({ products, savedIds }) {
                 </h3>
                 <p>{formatPrice(product.price, product.currency)}</p>
               </div>
-
               <AddToCartButton
                 product={product}
                 className="of-editorial-add"
@@ -213,8 +191,6 @@ function NewShowcase({ products, savedIds }) {
     </section>
   );
 }
-
-/* 8. The Details Matter */
 
 function DetailsFeature({ product }) {
   if (!product) return null;
@@ -232,7 +208,6 @@ function DetailsFeature({ product }) {
           Take a closer look →
         </Link>
       </div>
-
       <div className="of-editorial-details-image">
         <ProductImage product={product} />
       </div>
@@ -240,7 +215,7 @@ function DetailsFeature({ product }) {
   );
 }
 
-export default function HomeProducts({
+export default async function HomeProducts({
   products = [],
   savedProductIds = [],
 }) {
@@ -248,33 +223,93 @@ export default function HomeProducts({
 
   const savedIds = new Set(savedProductIds);
 
-  const featured =
+  const defaultFeatured =
     products.find((product) => product.is_featured) || products[0];
 
   const remaining = products.filter(
-    (product) => product.id !== featured.id
+    (product) => product.id !== defaultFeatured.id
   );
 
-  const exploreProducts = remaining.slice(0, 3);
-  const bestProducts = remaining.slice(0, 6);
+  const defaults = {
+    featured_finds: [defaultFeatured],
+    explore_collection: remaining.slice(0, 3),
+    best_of_onionfrys: remaining.slice(0, 6),
+    made_for_your_space: [
+      remaining[3] || remaining[0] || defaultFeatured,
+    ],
+    new_at_onionfrys: remaining.slice(-2),
+    details_matter: [
+      remaining[4] ||
+        remaining[remaining.length - 1] ||
+        defaultFeatured,
+    ],
+  };
 
-  const spaceProduct =
-    remaining[3] || remaining[0] || featured;
+  const supabase = await createClient();
+  let selectedRows = [];
 
-  const newProducts = remaining.slice(-2);
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("homepage_section_products")
+      .select("section_key,product_id,sort_order")
+      .order("sort_order", { ascending: true });
 
-  const detailsProduct =
-    remaining[4] ||
-    remaining[remaining.length - 1] ||
-    featured;
+    if (!error && data?.length) {
+      selectedRows = data;
+    }
+  }
+
+  let allProducts = products;
+
+  if (selectedRows.length) {
+    const selectedIds = [
+      ...new Set(selectedRows.map((row) => row.product_id)),
+    ];
+    const existingIds = new Set(products.map((product) => product.id));
+    const missingIds = selectedIds.filter((id) => !existingIds.has(id));
+
+    if (missingIds.length) {
+      try {
+        const catalogue = await getCatalogue({
+          page: 1,
+          pageSize: 100,
+          sort: "featured",
+        });
+        allProducts = catalogue.products || products;
+      } catch {
+        allProducts = products;
+      }
+    }
+  }
+
+  const productById = new Map(
+    allProducts.map((product) => [product.id, product])
+  );
+
+  const selections = { ...defaults };
+
+  for (const sectionKey of Object.keys(defaults)) {
+    const rows = selectedRows.filter(
+      (row) => row.section_key === sectionKey
+    );
+
+    if (rows.length) {
+      selections[sectionKey] = rows
+        .map((row) => productById.get(row.product_id))
+        .filter(Boolean);
+    }
+  }
+
+  const featured = selections.featured_finds[0];
+  const exploreProducts = selections.explore_collection;
+  const bestProducts = selections.best_of_onionfrys;
+  const spaceProduct = selections.made_for_your_space[0];
+  const newProducts = selections.new_at_onionfrys;
+  const detailsProduct = selections.details_matter[0];
 
   return (
     <div className="of-editorial-home">
-
-      <FeaturedFind
-        product={featured}
-        savedIds={savedIds}
-      />
+      <FeaturedFind product={featured} savedIds={savedIds} />
 
       {exploreProducts.length > 0 && (
         <section className="of-editorial-explore">
@@ -283,7 +318,6 @@ export default function HomeProducts({
               <span className="of-editorial-kicker">EXPLORE</span>
               <h2>Find something unexpected.</h2>
             </div>
-
             <Link href="/products">View all products →</Link>
           </div>
 
@@ -304,10 +338,11 @@ export default function HomeProducts({
         <section className="of-editorial-best">
           <div className="of-editorial-section-heading">
             <div>
-              <span className="of-editorial-kicker">THE ONIONFRYS EDIT</span>
+              <span className="of-editorial-kicker">
+                THE ONIONFRYS EDIT
+              </span>
               <h2>Best of OnionFrys.</h2>
             </div>
-
             <Link href="/products">Shop everything →</Link>
           </div>
 
@@ -325,13 +360,9 @@ export default function HomeProducts({
 
       <SpaceFeature product={spaceProduct} />
 
-      <NewShowcase
-        products={newProducts.length ? newProducts : [featured]}
-        savedIds={savedIds}
-      />
+      <NewShowcase products={newProducts} savedIds={savedIds} />
 
       <DetailsFeature product={detailsProduct} />
-
     </div>
   );
 }
