@@ -4,28 +4,32 @@ import { formatPrice } from "@/lib/format-price";
 import { AddToCartButton } from "@/components/cart-controls";
 import WishlistButton from "@/components/wishlist-button";
 
-function ProductCard({ product, initialSaved }) {
+function ProductImage({ product, className = "" }) {
   return (
-    <article className="of-product-card">
-      <div className="reference-product-image">
-        <Link
-          href={`/products/${product.slug}`}
-          className="reference-product-image-link"
-          aria-label={`View ${product.name}`}
-        >
-          {product.image?.url ? (
-            <img
-              src={product.image.url}
-              alt={product.image.alt || product.name}
-            />
-          ) : (
-            <div className="reference-product-placeholder">
-              onionfrys.
-            </div>
-          )}
-        </Link>
+    <Link
+      href={`/products/${product.slug}`}
+      className={`of-apple-image ${className}`}
+      aria-label={`View ${product.name}`}
+    >
+      {product.image?.url ? (
+        <img
+          src={product.image.url}
+          alt={product.image.alt || product.name}
+        />
+      ) : (
+        <div className="of-apple-placeholder">OnionFrys.</div>
+      )}
+    </Link>
+  );
+}
 
-        <div className="reference-wishlist">
+function SpotlightProduct({ product, initialSaved }) {
+  return (
+    <article className="of-apple-spotlight">
+      <div className="of-apple-spotlight-image">
+        <ProductImage product={product} />
+
+        <div className="of-apple-wishlist">
           <WishlistButton
             productId={product.id}
             initialSaved={initialSaved}
@@ -33,89 +37,69 @@ function ProductCard({ product, initialSaved }) {
         </div>
       </div>
 
-      <div className="reference-product-info">
-        <Link
-          href={`/products/${product.slug}`}
-          className="reference-product-name"
-        >
-          {product.name}
-        </Link>
+      <div className="of-apple-spotlight-content">
+        <span className="of-apple-eyebrow">A GOOD PLACE TO START</span>
 
-        <div className="reference-product-price">
+        <h2>{product.name}</h2>
+
+        <p className="of-apple-description">
+          {product.description ||
+            "A thoughtful little find, picked to make everyday life better."}
+        </p>
+
+        <div className="of-apple-spotlight-price">
           {formatPrice(product.price, product.currency)}
         </div>
 
-        <AddToCartButton
-          product={product}
-          className="reference-add-button"
-        />
+        <div className="of-apple-actions">
+          <AddToCartButton
+            product={product}
+            className="of-apple-add-button"
+          />
+
+          <Link
+            href={`/products/${product.slug}`}
+            className="of-apple-learn-link"
+          >
+            Learn more →
+          </Link>
+        </div>
       </div>
     </article>
   );
 }
 
-function SectionHeading({ title, subtitle }) {
+function CollectionCard({ product, initialSaved }) {
   return (
-    <div className="of-home-section-heading">
-      <div>
-        <h2>{title}</h2>
-        {subtitle && <p>{subtitle}</p>}
+    <article className="of-apple-card">
+      <div className="of-apple-card-image-wrap">
+        <ProductImage product={product} />
+
+        <div className="of-apple-wishlist">
+          <WishlistButton
+            productId={product.id}
+            initialSaved={initialSaved}
+          />
+        </div>
       </div>
 
-      <Link href="/products">
-        Explore all products →
-      </Link>
-    </div>
-  );
-}
+      <div className="of-apple-card-content">
+        <div>
+          <h3>
+            <Link href={`/products/${product.slug}`}>
+              {product.name}
+            </Link>
+          </h3>
 
-function ProductSection({
-  title,
-  subtitle,
-  products,
-  savedIds,
-  layout,
-}) {
-  if (!products.length) return null;
-
-  return (
-    <section className="of-home-section">
-      <SectionHeading
-        title={title}
-        subtitle={subtitle}
-      />
-
-      {layout === "featured" ? (
-        <div className="of-featured-layout">
-          <ProductCard
-            product={products[0]}
-            initialSaved={savedIds.has(products[0].id)}
-          />
-
-          {products.length > 1 && (
-            <div className="of-featured-side">
-              {products.slice(1).map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  initialSaved={savedIds.has(product.id)}
-                />
-              ))}
-            </div>
-          )}
+          <p>{formatPrice(product.price, product.currency)}</p>
         </div>
-      ) : (
-        <div className={layout}>
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              initialSaved={savedIds.has(product.id)}
-            />
-          ))}
-        </div>
-      )}
-    </section>
+
+        <AddToCartButton
+          product={product}
+          className="of-apple-card-button"
+        />
+      </div>
+    </article>
   );
 }
 
@@ -123,47 +107,66 @@ export default function HomeProducts({
   products = [],
   savedProductIds = [],
 }) {
+  if (!products.length) return null;
+
   const savedIds = new Set(savedProductIds);
 
-  const featured = products.slice(0, 3);
-  const explore = products.slice(3, 7);
-  const best = products.slice(7, 11);
-  const newest = products.slice(11, 15);
+  const spotlight =
+    products.find((product) => product.is_featured) || products[0];
+
+  const remainingProducts = products.filter(
+    (product) => product.id !== spotlight.id
+  );
 
   return (
-    <div className="of-home-products">
+    <div className="of-apple-home">
 
-      <ProductSection
-        title="Featured Finds"
-        subtitle="A few good things worth a closer look."
-        products={featured}
-        savedIds={savedIds}
-        layout="featured"
-      />
+      <section className="of-apple-intro">
+        <span className="of-apple-eyebrow">THE ONIONFRYS COLLECTION</span>
 
-      <ProductSection
-        title="Explore the Collection"
-        subtitle="Useful little upgrades. Unexpected favourites."
-        products={explore}
-        savedIds={savedIds}
-        layout="of-explore-grid"
-      />
+        <h1>
+          Good things.
+          <br />
+          Thoughtfully chosen.
+        </h1>
 
-      <ProductSection
-        title="Best of OnionFrys"
-        subtitle="The pieces that make everyday life a little better."
-        products={best}
-        savedIds={savedIds}
-        layout="of-best-grid"
-      />
+        <p>
+          Discover useful little upgrades and unexpected favourites
+          for your everyday.
+        </p>
+      </section>
 
-      <ProductSection
-        title="New at OnionFrys"
-        subtitle="More to discover from the collection."
-        products={newest}
-        savedIds={savedIds}
-        layout="of-new-grid"
-      />
+      <section className="of-apple-feature-section">
+        <SpotlightProduct
+          product={spotlight}
+          initialSaved={savedIds.has(spotlight.id)}
+        />
+      </section>
+
+      {remainingProducts.length > 0 && (
+        <section className="of-apple-collection">
+          <div className="of-apple-collection-heading">
+            <div>
+              <span className="of-apple-eyebrow">MORE TO EXPLORE</span>
+              <h2>Find your next favourite.</h2>
+            </div>
+
+            <Link href="/products">
+              View all products →
+            </Link>
+          </div>
+
+          <div className="of-apple-product-grid">
+            {remainingProducts.map((product) => (
+              <CollectionCard
+                key={product.id}
+                product={product}
+                initialSaved={savedIds.has(product.id)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
     </div>
   );
