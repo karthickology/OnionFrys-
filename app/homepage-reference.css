@@ -686,3 +686,679 @@
     font-size: 22px;
   }
 }
+
+
+
+
+/* =========================================
+   ONIONFRYS — REFERENCE HEADER
+========================================= */
+
+.reference-header {
+  width: 100%;
+  min-height: 66px;
+  margin: 0 auto;
+  padding: 10px 3.2%;
+  gap: 22px;
+  border: 0;
+  border-radius: 0;
+  background: #fffdfa;
+  box-shadow: none;
+}
+
+.reference-logo {
+  color: #101010;
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: -1.1px;
+  gap: 7px;
+}
+
+.reference-logo svg {
+  width: 34px;
+  height: 34px;
+  stroke: #8ebc00;
+  stroke-width: 2.8;
+}
+
+.reference-logo > span > span {
+  color: #9ac900;
+}
+
+.reference-desktop-nav {
+  gap: clamp(17px, 2.5vw, 34px);
+}
+
+.reference-desktop-nav > a,
+.reference-category-menu summary {
+  color: #151515;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.reference-desktop-nav .reference-active::after {
+  bottom: -12px;
+  height: 2px;
+  background: #9ac900;
+}
+
+.reference-search {
+  width: clamp(145px, 16vw, 220px);
+  height: 38px;
+  border: 0;
+  background: #f7f5f1;
+}
+
+.reference-search button {
+  height: 38px;
+  width: 38px;
+}
+
+.reference-account-icon {
+  font-size: 24px;
+}
+
+.reference-header .reference-cart-link::before {
+  content: "🛒";
+  font-size: 22px;
+}
+
+/* =========================================
+   ONIONFRYS — DARK FOOTER
+========================================= */
+
+.of-footer {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: 18px;
+  padding: 34px 3% 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 75% 20%,
+      rgba(255,255,255,.045),
+      transparent 35%
+    ),
+    #171816;
+  color: #fff;
+}
+
+.of-footer-main {
+  display: grid;
+  grid-template-columns: 1.55fr .85fr .85fr .85fr 1.35fr;
+  gap: 30px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding-bottom: 25px;
+}
+
+.of-footer-brand {
+  min-width: 0;
+}
+
+.of-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.of-footer-logo > span > span {
+  color: #a6d900;
+}
+
+.of-footer-logo svg {
+  width: 29px;
+  height: 29px;
+  fill: none;
+  stroke: #a6d900;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.of-footer-brand > p {
+  margin: 13px 0 15px;
+  color: #e3e3df;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.of-footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.of-footer-socials span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.of-footer-column,
+.of-footer-newsletter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.of-footer-column h3,
+.of-footer-newsletter h3 {
+  margin: 4px 0 13px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.of-footer-column a {
+  margin-bottom: 8px;
+  color: #e2e2df;
+  font-size: 11px;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.of-footer-column a:hover {
+  color: #b5e52a;
+}
+
+.of-footer-newsletter > p {
+  margin: 0 0 12px;
+  color: #e2e2df;
+  font-size: 11px;
+}
+
+.of-footer-newsletter-form {
+  display: flex;
+  width: 100%;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.of-footer-newsletter-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  color: #222;
+  background: #fff;
+  font-size: 11px;
+}
+
+.of-footer-newsletter-form button {
+  width: 38px;
+  flex-shrink: 0;
+  border: 0;
+  background: #a6d900;
+  color: #101010;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.of-footer-newsletter-form input:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.of-footer-newsletter-form button:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.of-footer-newsletter small {
+  margin-top: 7px;
+  color: #a7aaa2;
+  font-size: 9px;
+}
+
+.of-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255,255,255,.16);
+  color: #d6d6d2;
+  font-size: 10px;
+}
+
+.of-footer-bottom > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.of-footer-separator {
+  color: #777;
+}
+
+/* =========================================
+   RESPONSIVE HEADER + FOOTER
+========================================= */
+
+@media (max-width: 1050px) {
+  .reference-header {
+    gap: 14px;
+    padding-inline: 2%;
+  }
+
+  .reference-desktop-nav {
+    gap: 14px;
+  }
+
+  .of-footer-main {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 28px 22px;
+  }
+
+  .of-footer-newsletter {
+    grid-column: 2 / 4;
+  }
+}
+
+@media (max-width: 760px) {
+  .reference-header {
+    min-height: 62px;
+    padding: 9px 15px;
+  }
+
+  .reference-mobile-menu {
+    display: block;
+    order: -1;
+  }
+
+  .reference-logo {
+    font-size: 20px;
+  }
+
+  .reference-logo svg {
+    width: 29px;
+    height: 29px;
+  }
+
+  .reference-desktop-nav,
+  .reference-search,
+  .reference-account-icon {
+    display: none;
+  }
+
+  .of-footer {
+    margin-top: 12px;
+    padding: 30px 20px 17px;
+  }
+
+  .of-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 27px 20px;
+  }
+
+  .of-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .of-footer-newsletter {
+    grid-column: 1 / -1;
+  }
+
+  .of-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .of-footer-main {
+    gap: 24px 13px;
+  }
+
+  .of-footer-column h3,
+  .of-footer-newsletter h3 {
+    font-size: 11px;
+  }
+
+  .of-footer-column a {
+    font-size: 10px;
+  }
+}
+
+
+
+
+/* =========================================
+   ONIONFRYS — EDITORIAL HOMEPAGE SECTIONS
+========================================= */
+
+.of-home-products {
+  padding-top: 8px;
+}
+
+.of-home-section {
+  margin: 0 0 90px;
+}
+
+.of-home-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.of-home-section-heading h2 {
+  margin: 0;
+  color: #171914;
+  font-size: clamp(30px, 3.5vw, 48px);
+  font-weight: 850;
+  letter-spacing: -2px;
+  line-height: 1.05;
+}
+
+.of-home-section-heading p {
+  margin: 9px 0 0;
+  color: #777c70;
+  font-size: 14px;
+}
+
+.of-home-section-heading > a {
+  flex-shrink: 0;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #c8cbbf;
+  color: #20251b;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+/* Product card */
+
+.of-product-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e8e8e3;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.of-product-card .reference-product-image {
+  aspect-ratio: 1 / 1;
+  background: #f3f3ee;
+}
+
+.of-product-card .reference-product-image img {
+  object-fit: contain;
+  transition: transform .4s ease;
+}
+
+.of-product-card:hover .reference-product-image img {
+  transform: scale(1.045);
+}
+
+.of-product-card .reference-product-info {
+  padding: 15px;
+}
+
+.of-product-card .reference-product-name {
+  color: #171914;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.of-product-card .reference-product-price {
+  margin: 8px 0 12px;
+  color: #171914;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.of-product-card .reference-add-button {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 3px;
+  background: #20251b;
+  color: white;
+}
+
+.of-product-card .reference-add-button:hover {
+  background: #405b32;
+}
+
+/* Featured Finds */
+
+.of-featured-layout {
+  display: grid;
+  grid-template-columns: 1.45fr .8fr;
+  gap: 16px;
+}
+
+.of-featured-layout > .of-product-card:first-child
+.reference-product-image {
+  aspect-ratio: 1.35 / 1;
+}
+
+.of-featured-layout > .of-product-card:first-child
+.reference-product-info {
+  padding: 20px;
+}
+
+.of-featured-layout > .of-product-card:first-child
+.reference-product-name {
+  font-size: 19px;
+}
+
+.of-featured-side {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.of-featured-side .of-product-card {
+  display: grid;
+  grid-template-columns: 1fr .9fr;
+  align-items: center;
+}
+
+.of-featured-side .reference-product-image {
+  height: 100%;
+  min-height: 170px;
+  aspect-ratio: auto;
+}
+
+.of-featured-side .reference-product-info {
+  padding: 13px;
+}
+
+/* Explore the Collection */
+
+.of-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(150px, auto);
+  gap: 14px;
+}
+
+.of-explore-grid .of-product-card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.of-explore-grid .of-product-card:first-child
+.reference-product-image {
+  aspect-ratio: 1 / 1;
+}
+
+.of-explore-grid .of-product-card:not(:first-child)
+.reference-product-image {
+  aspect-ratio: 1.15 / 1;
+}
+
+/* Best of OnionFrys */
+
+.of-best-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.of-best-grid .reference-product-image {
+  aspect-ratio: 1.08 / 1;
+}
+
+/* New at OnionFrys */
+
+.of-new-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.of-new-grid .reference-product-image {
+  aspect-ratio: 1.2 / 1;
+}
+
+/* Tablet */
+
+@media (max-width: 980px) {
+  .of-featured-layout {
+    grid-template-columns: 1.2fr .9fr;
+  }
+
+  .of-featured-side .of-product-card {
+    grid-template-columns: 1fr;
+  }
+
+  .of-featured-side .reference-product-image {
+    min-height: 0;
+    aspect-ratio: 1.4 / 1;
+  }
+
+  .of-explore-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+  .of-home-section {
+    margin-bottom: 58px;
+  }
+
+  .of-home-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 17px;
+  }
+
+  .of-home-section-heading h2 {
+    font-size: clamp(27px, 7vw, 36px);
+    letter-spacing: -1.5px;
+  }
+
+  .of-home-section-heading p {
+    font-size: 12px;
+  }
+
+  .of-featured-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .of-featured-layout > .of-product-card:first-child
+  .reference-product-image {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .of-featured-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+
+  .of-featured-side .of-product-card {
+    display: block;
+  }
+
+  .of-featured-side .reference-product-image {
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+  }
+
+  .of-featured-side .reference-product-info {
+    padding: 10px;
+  }
+
+  .of-featured-side .reference-product-name {
+    font-size: 12px;
+  }
+
+  .of-explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 11px;
+  }
+
+  .of-explore-grid .of-product-card:first-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .of-explore-grid .of-product-card:first-child
+  .reference-product-image {
+    aspect-ratio: 1.35 / 1;
+  }
+
+  .of-best-grid,
+  .of-new-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .of-product-card .reference-product-info {
+    padding: 10px;
+  }
+
+  .of-product-card .reference-product-name {
+    font-size: 12px;
+  }
+
+  .of-product-card .reference-product-price {
+    font-size: 12px;
+  }
+
+  .of-product-card .reference-add-button {
+    min-height: 34px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .of-featured-side {
+    gap: 9px;
+  }
+
+  .of-best-grid,
+  .of-new-grid {
+    gap: 9px;
+  }
+}
+
