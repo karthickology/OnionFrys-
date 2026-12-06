@@ -9,6 +9,110 @@ import {
   CartLink,
 } from "@/components/cart-controls";
 
+function ProductCard({ product, index }) {
+  const hasDiscount =
+    product.compare_at_price &&
+    Number(product.compare_at_price) > Number(product.price);
+
+  const category =
+    product.categoryNames?.join(" · ") || "OnionFrys";
+
+  return (
+    <article
+      className="product-card of-catalog-card"
+      style={{ "--catalog-card-index": index }}
+    >
+      <div className="of-catalog-card-visual">
+        <Link
+          className="product-image-wrap of-catalog-card-image"
+          href={`/products/${product.slug}`}
+          aria-label={`View ${product.name}`}
+        >
+          {product.image?.url ? (
+            <img
+              src={product.image.url}
+              alt={product.image.alt || product.name}
+              loading={index < 4 ? "eager" : "lazy"}
+            />
+          ) : (
+            <div
+              className="product-image-placeholder of-catalog-placeholder"
+              aria-label="No product image"
+            >
+              <span>
+                {product.categoryNames?.[0] === "Apparel"
+                  ? "👕"
+                  : product.categoryNames?.[0] === "Desk & Tech"
+                    ? "🖥️"
+                    : "🥔"}
+              </span>
+              <small>ONIONFRYS OBJECT</small>
+            </div>
+          )}
+
+          {product.is_featured && (
+            <span className="product-featured of-catalog-featured">
+              Featured find
+            </span>
+          )}
+
+          <span className="of-catalog-image-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </Link>
+      </div>
+
+      <div className="product-card-body of-catalog-card-body">
+        <div className="product-card-category of-catalog-card-category">
+          {category}
+        </div>
+
+        <Link
+          href={`/products/${product.slug}`}
+          className="product-card-title of-catalog-card-title"
+        >
+          {product.name}
+        </Link>
+
+        <p className="of-catalog-card-description">
+          {product.description ||
+            "A little something from OnionFrys."}
+        </p>
+
+        <div className="product-card-bottom of-catalog-card-bottom">
+          <div className="of-catalog-price">
+            <strong>
+              {formatPrice(product.price, product.currency)}
+            </strong>
+
+            {hasDiscount && (
+              <del>
+                {formatPrice(
+                  product.compare_at_price,
+                  product.currency
+                )}
+              </del>
+            )}
+          </div>
+
+          <Link
+            className="product-view-link of-catalog-view-link"
+            href={`/products/${product.slug}`}
+            aria-label={`View ${product.name}`}
+          >
+            Details <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+
+        <AddToCartButton
+          product={product}
+          className="of-catalog-add-button"
+        />
+      </div>
+    </article>
+  );
+}
+
 export default function ProductCatalog({
   products: initialProducts = [],
   categories = [],
@@ -140,19 +244,23 @@ export default function ProductCatalog({
     sort !== "featured";
 
   return (
-    <>
-      <div className="catalog-controls">
-        <label className="catalog-search">
-          <span>Search products</span>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Try potato, desk, tee..."
-          />
+    <div className="of-catalog-browser">
+      <div className="catalog-controls of-catalog-toolbar">
+        <label className="catalog-search of-catalog-search">
+          <span>Search the collection</span>
+          <div className="of-catalog-input-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Try potato, desk, tee..."
+              aria-label="Search products"
+            />
+          </div>
         </label>
 
-        <label>
+        <label className="of-catalog-select">
           <span>Category</span>
           <select
             value={category}
@@ -168,7 +276,7 @@ export default function ProductCatalog({
           </select>
         </label>
 
-        <label>
+        <label className="of-catalog-select">
           <span>Sort by</span>
           <select
             value={sort}
@@ -181,23 +289,25 @@ export default function ProductCatalog({
           </select>
         </label>
 
-        <CartLink />
+        <div className="of-catalog-cart">
+          <CartLink />
+        </div>
       </div>
 
-      <div className="catalog-result-line">
-        <span>
+      <div className="catalog-result-line of-catalog-result-line">
+        <span aria-live="polite">
           {loading
-            ? "Updating products..."
+            ? "Updating the collection..."
             : `Showing ${products.length} of ${total} products`}
         </span>
 
         {hasFilters && (
           <button
-            className="catalog-reset"
+            className="catalog-reset of-catalog-reset"
             type="button"
             onClick={clearFilters}
           >
-            Clear filters
+            Clear filters <span aria-hidden="true">×</span>
           </button>
         )}
       </div>
@@ -210,108 +320,50 @@ export default function ProductCatalog({
       )}
 
       {products.length > 0 ? (
-        <div className="product-grid">
-          {products.map((product) => (
-            <article className="product-card" key={product.id}>
-              <Link
-                className="product-image-wrap"
-                href={`/products/${product.slug}`}
-              >
-                {product.image?.url ? (
-                  <img
-                    src={product.image.url}
-                    alt={product.image.alt || product.name}
-                  />
-                ) : (
-                  <div
-                    className="product-image-placeholder"
-                    aria-label="No product image"
-                  >
-                    <span>
-                      {product.categoryNames?.[0] === "Apparel"
-                        ? "👕"
-                        : product.categoryNames?.[0] === "Desk & Tech"
-                          ? "🖥️"
-                          : "🥔"}
-                    </span>
-                    <small>ONIONFRYS OBJECT</small>
-                  </div>
-                )}
-
-                {product.is_featured && (
-                  <span className="product-featured">
-                    Featured
-                  </span>
-                )}
-              </Link>
-
-              <div className="product-card-body">
-                <div className="product-card-category">
-                  {product.categoryNames?.join(" · ") || "OnionFrys"}
-                </div>
-
-                <Link
-                  href={`/products/${product.slug}`}
-                  className="product-card-title"
-                >
-                  {product.name}
-                </Link>
-
-                <p>
-                  {product.description ||
-                    "A little something from OnionFrys."}
-                </p>
-
-                <div className="product-card-bottom">
-                  <div>
-                    <strong>
-                      {formatPrice(product.price, product.currency)}
-                    </strong>
-
-                    {product.compare_at_price &&
-                      Number(product.compare_at_price) >
-                        Number(product.price) && (
-                        <del>
-                          {formatPrice(
-                            product.compare_at_price,
-                            product.currency
-                          )}
-                        </del>
-                      )}
-                  </div>
-
-                  <Link
-                    className="product-view-link"
-                    href={`/products/${product.slug}`}
-                  >
-                    View item ↗
-                  </Link>
-                </div>
-
-                <AddToCartButton product={product} />
-              </div>
-            </article>
+        <div
+          className={`product-grid of-catalog-grid ${
+            loading ? "is-updating" : ""
+          }`}
+          aria-busy={loading}
+        >
+          {products.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              index={index}
+            />
           ))}
         </div>
       ) : !loading ? (
-        <div className="catalog-empty">
+        <div className="catalog-empty of-catalog-empty">
           <span>🥔</span>
-          <h2>No products found</h2>
+          <span className="of-catalog-kicker">NOTHING HERE JUST YET</span>
+          <h2>No products found.</h2>
           <p>Try another search or clear your filters.</p>
+          {hasFilters && (
+            <button type="button" onClick={clearFilters}>
+              Clear all filters
+            </button>
+          )}
         </div>
-      ) : null}
+      ) : (
+        <div className="of-catalog-loading" role="status">
+          Updating the collection...
+        </div>
+      )}
 
       {hasMore && products.length > 0 && (
-        <div className="catalog-load-more">
+        <div className="catalog-load-more of-catalog-load-more">
           <button
             type="button"
             onClick={loadMore}
             disabled={loadingMore || loading}
           >
             {loadingMore ? "Loading..." : "Load more products"}
+            {!loadingMore && <span aria-hidden="true"> ↓</span>}
           </button>
         </div>
       )}
-    </>
+    </div>
   );
 }
