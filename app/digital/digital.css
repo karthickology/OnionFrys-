@@ -437,3 +437,45 @@
   }
 }
 
+
+
+
+
+.digital-download-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.digital-download-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+}
+
+.digital-download-item h3 {
+  margin: 0 0 8px;
+}
+
+.digital-download-item p {
+  color: #777;
+  font-size: 13px;
+  margin: 5px 0;
+}
+
+.digital-download-status {
+  color: #777;
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .digital-download-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
