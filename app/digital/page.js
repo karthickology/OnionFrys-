@@ -6,7 +6,7 @@ export default async function DigitalHomePage() {
   const supabase = await createDigitalServerClient();
 
   const [
-    { data: collections },
+    { data: collections }, 
     { data: sections },
     { data: products },
   ] = await Promise.all([
