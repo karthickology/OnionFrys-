@@ -1,4 +1,6 @@
 
+import "../digital-admin.css";
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireDigitalAdmin } from "@/lib/digital/admin";
@@ -25,7 +27,9 @@ export default async function NewDigitalProductPage() {
         <div>
           <span>ONIONFRYS ADMIN</span>
           <h1>Add digital product</h1>
-          <p>Create a digital product or external seller listing.</p>
+          <p>
+            Create a digital product or external seller listing.
+          </p>
         </div>
       </header>
 
