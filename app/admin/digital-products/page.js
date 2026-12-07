@@ -24,7 +24,11 @@ export default async function DigitalProductsAdminPage() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    throw new Error("Unable to load digital products.");
+    console.error("DIGITAL PRODUCTS QUERY ERROR:", error);
+
+    throw new Error(
+      `Unable to load digital products: ${error.message}`
+    );
   }
 
   const allProducts = products || [];
