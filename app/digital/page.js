@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createDigitalServerClient } from "@/lib/digital/supabase";
 
 export default async function DigitalHomePage() {
-  const supabase = await createDigitalServerClient();
+  const supabase = await createDigitalServerClient(); 
 
   const [
     { data: collections }, 
