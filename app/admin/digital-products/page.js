@@ -1,4 +1,6 @@
 
+import "./digital-admin.css";
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireDigitalAdmin } from "@/lib/digital/admin";
@@ -16,7 +18,9 @@ export default async function DigitalProductsAdminPage() {
 
   const { data: products, error } = await auth.supabase
     .from("digital_products")
-    .select("id, title, slug, product_type, price, currency, status, created_at")
+    .select(
+      "id, title, slug, product_type, price, currency, status, created_at"
+    )
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -24,9 +28,18 @@ export default async function DigitalProductsAdminPage() {
   }
 
   const allProducts = products || [];
-  const published = allProducts.filter((item) => item.status === "published");
-  const drafts = allProducts.filter((item) => item.status === "draft");
-  const external = allProducts.filter((item) => item.product_type === "external");
+
+  const published = allProducts.filter(
+    (item) => item.status === "published"
+  );
+
+  const drafts = allProducts.filter(
+    (item) => item.status === "draft"
+  );
+
+  const external = allProducts.filter(
+    (item) => item.product_type === "external"
+  );
 
   return (
     <main className="digital-admin-page">
@@ -34,7 +47,9 @@ export default async function DigitalProductsAdminPage() {
         <div>
           <span>ONIONFRYS ADMIN</span>
           <h1>Digital products</h1>
-          <p>Manage digital products and external seller listings.</p>
+          <p>
+            Manage digital products and external seller listings.
+          </p>
         </div>
 
         <Link
@@ -77,6 +92,7 @@ export default async function DigitalProductsAdminPage() {
           <div className="digital-admin-empty">
             <h3>No digital products yet</h3>
             <p>Create your first digital or external product.</p>
+
             <Link href="/admin/digital-products/new">
               Add your first product
             </Link>
@@ -91,7 +107,7 @@ export default async function DigitalProductsAdminPage() {
                   <th>Price</th>
                   <th>Status</th>
                   <th>Created</th>
-                  <th></th>
+                  <th>Action</th>
                 </tr>
               </thead>
 
@@ -115,13 +131,17 @@ export default async function DigitalProductsAdminPage() {
                     </td>
 
                     <td>
-                      <span className={`digital-admin-status ${product.status}`}>
+                      <span
+                        className={`digital-admin-status ${product.status}`}
+                      >
                         {product.status}
                       </span>
                     </td>
 
                     <td>
-                      {new Date(product.created_at).toLocaleDateString()}
+                      {new Date(
+                        product.created_at
+                      ).toLocaleDateString()}
                     </td>
 
                     <td>
