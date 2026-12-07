@@ -7,7 +7,7 @@ export default async function DigitalProductsPage({ searchParams }) {
   const collectionSlug = params?.collection;
 
   const supabase = await createDigitalServerClient();
-
+ 
   const { data: collections } = await supabase
     .from("digital_collections")
     .select("id, name, slug")
