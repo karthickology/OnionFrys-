@@ -1,11 +1,13 @@
-
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { readCart, writeCart } from "@/lib/cart-storage";
-import { createOrder } from "@/app/checkout/actions";
+import {
+  createOrder,
+  createDigitalOrder,
+} from "@/app/checkout/actions";
 import {
   trackEcommerce,
   formatEcommerceItem,
@@ -47,6 +49,14 @@ export default function CheckoutForm({ customerEmail, customerName }) {
     setItems(readCart());
   }, []);
 
+  const isDigitalOnly =
+    items.length > 0 &&
+    items.every((item) => Boolean(item.digitalProductId));
+
+  const isMixedCart =
+    items.some((item) => Boolean(item.digitalProductId)) &&
+    items.some((item) => !item.digitalProductId);
+
   useEffect(() => {
     if (items.length === 0 || checkoutTracked.current) return;
 
@@ -55,7 +65,13 @@ export default function CheckoutForm({ customerEmail, customerName }) {
     trackEcommerce("begin_checkout", {
       currency: String(items[0]?.currency || "USD").toUpperCase(),
       items: items.map((item) =>
-        formatEcommerceItem(item, item.quantity)
+        formatEcommerceItem(
+          {
+            ...item,
+            productId: item.digitalProductId || item.productId,
+          },
+          item.quantity
+        )
       ),
     });
   }, [items]);
@@ -63,36 +79,50 @@ export default function CheckoutForm({ customerEmail, customerName }) {
   const currencyTotals = useMemo(() => {
     return items.reduce((totals, item) => {
       const currency = String(item.currency || "USD").toUpperCase();
+
       const lineTotal =
         Number(item.price || 0) * Number(item.quantity || 0);
 
       totals[currency] = (totals[currency] || 0) + lineTotal;
+
       return totals;
     }, {});
   }, [items]);
 
   function updateAddress(event) {
     const { name, value } = event.target;
-    setAddress((current) => ({ ...current, [name]: value }));
+
+    setAddress((current) => ({
+      ...current,
+      [name]: value,
+    }));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (loading || items.length === 0) return;
+    if (loading || items.length === 0 || isMixedCart) return;
 
     setLoading(true);
     setMessage("");
 
     try {
-      const result = await createOrder({
-        items: items.map((item) => ({
-          variantId: item.variantId,
-          quantity: item.quantity,
-        })),
-        shippingAddress: address,
-        couponCode,
-      });
+      const result = isDigitalOnly
+        ? await createDigitalOrder({
+            items: items.map((item) => ({
+              digitalProductId: item.digitalProductId,
+              quantity: item.quantity,
+            })),
+            couponCode,
+          })
+        : await createOrder({
+            items: items.map((item) => ({
+              variantId: item.variantId,
+              quantity: item.quantity,
+            })),
+            shippingAddress: address,
+            couponCode,
+          });
 
       if (result.redirectTo) {
         router.push(result.redirectTo);
@@ -100,7 +130,10 @@ export default function CheckoutForm({ customerEmail, customerName }) {
       }
 
       if (!result.success) {
-        setMessage(result.message || "Unable to place your order. Please try again.");
+        setMessage(
+          result.message ||
+            "Unable to place your order. Please try again."
+        );
         return;
       }
 
@@ -109,7 +142,13 @@ export default function CheckoutForm({ customerEmail, customerName }) {
         value: Number(result.total || 0),
         transaction_id: result.orderNumber,
         items: items.map((item) =>
-          formatEcommerceItem(item, item.quantity)
+          formatEcommerceItem(
+            {
+              ...item,
+              productId: item.digitalProductId || item.productId,
+            },
+            item.quantity
+          )
         ),
       });
 
@@ -117,7 +156,8 @@ export default function CheckoutForm({ customerEmail, customerName }) {
       setItems([]);
       setOrderNumber(result.orderNumber || "");
       setMessage("Your order has been placed successfully.");
-    } catch {
+    } catch (error) {
+      console.error("Checkout error:", error);
       setMessage("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -144,6 +184,7 @@ export default function CheckoutForm({ customerEmail, customerName }) {
         <Link className="checkout-button" href="/account">
           Go to my account
         </Link>
+
         <Link className="checkout-continue-link" href="/">
           Continue shopping
         </Link>
@@ -159,8 +200,26 @@ export default function CheckoutForm({ customerEmail, customerName }) {
         <p className="checkout-muted">
           Add products to your cart before proceeding to checkout.
         </p>
+
         <Link className="checkout-button" href="/">
           Explore products
+        </Link>
+      </section>
+    );
+  }
+
+  if (isMixedCart) {
+    return (
+      <section className="checkout-empty">
+        <div className="checkout-empty-icon">🛍</div>
+        <h1>Separate your cart first</h1>
+        <p className="checkout-muted">
+          Physical and digital products must be checked out separately.
+          Remove one product type from your cart to continue.
+        </p>
+
+        <Link className="checkout-button" href="/cart">
+          Return to cart
         </Link>
       </section>
     );
@@ -172,6 +231,7 @@ export default function CheckoutForm({ customerEmail, customerName }) {
         <Link href="/" className="checkout-brand">
           OnionFrys
         </Link>
+
         <div className="checkout-header-label">
           <span className="checkout-header-dot" />
           Customer checkout
@@ -181,106 +241,138 @@ export default function CheckoutForm({ customerEmail, customerName }) {
       <div className="checkout-intro">
         <div className="checkout-eyebrow">Almost there</div>
         <h1>Complete your order</h1>
-        <p>Confirm your shipping details and review your order.</p>
+
+        <p>
+          {isDigitalOnly
+            ? "Review your digital products and complete your order."
+            : "Confirm your shipping details and review your order."}
+        </p>
       </div>
 
       <div className="checkout-layout">
         <div className="checkout-card checkout-form-card">
-          <div className="checkout-section-heading">
-            <span className="checkout-section-number">01</span>
-            <div>
-              <h2>Shipping information</h2>
-              <p>Where should we send your order?</p>
+          {isDigitalOnly ? (
+            <div className="checkout-section-heading">
+              <span className="checkout-section-number">01</span>
+              <div>
+                <h2>Digital order</h2>
+                <p>No shipping address is required.</p>
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="checkout-section-heading">
+                <span className="checkout-section-number">01</span>
+                <div>
+                  <h2>Shipping information</h2>
+                  <p>Where should we send your order?</p>
+                </div>
+              </div>
 
-          <div className="checkout-account">
-            <span className="checkout-account-icon">✓</span>
-            <div>
-              <strong>Signed in</strong>
-              <span>{customerEmail}</span>
+              <div className="checkout-account">
+                <span className="checkout-account-icon">✓</span>
+                <div>
+                  <strong>Signed in</strong>
+                  <span>{customerEmail}</span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {isDigitalOnly && (
+            <div className="checkout-account">
+              <span className="checkout-account-icon">✓</span>
+              <div>
+                <strong>Signed in</strong>
+                <span>{customerEmail}</span>
+              </div>
             </div>
-          </div>
+          )}
 
           <form onSubmit={handleSubmit}>
-            <div className="checkout-fields">
-              <label className="checkout-field checkout-field-full">
-                Full name
-                <input
-                  name="full_name"
-                  value={address.full_name}
-                  onChange={updateAddress}
-                  maxLength={100}
-                  autoComplete="name"
-                  required
-                />
-              </label>
+            {!isDigitalOnly && (
+              <div className="checkout-fields">
+                <label className="checkout-field checkout-field-full">
+                  Full name
+                  <input
+                    name="full_name"
+                    value={address.full_name}
+                    onChange={updateAddress}
+                    maxLength={100}
+                    autoComplete="name"
+                    required
+                  />
+                </label>
 
-              <label className="checkout-field checkout-field-full">
-                Phone number
-                <input
-                  name="phone"
-                  type="tel"
-                  value={address.phone}
-                  onChange={updateAddress}
-                  maxLength={30}
-                  autoComplete="tel"
-                  required
-                />
-              </label>
+                <label className="checkout-field checkout-field-full">
+                  Phone number
+                  <input
+                    name="phone"
+                    type="tel"
+                    value={address.phone}
+                    onChange={updateAddress}
+                    maxLength={30}
+                    autoComplete="tel"
+                    required
+                  />
+                </label>
 
-              <label className="checkout-field checkout-field-full">
-                Street address
-                <input
-                  name="address_line"
-                  value={address.address_line}
-                  onChange={updateAddress}
-                  maxLength={250}
-                  autoComplete="street-address"
-                  required
-                />
-              </label>
+                <label className="checkout-field checkout-field-full">
+                  Street address
+                  <input
+                    name="address_line"
+                    value={address.address_line}
+                    onChange={updateAddress}
+                    maxLength={250}
+                    autoComplete="street-address"
+                    required
+                  />
+                </label>
 
-              <label className="checkout-field">
-                City
-                <input
-                  name="city"
-                  value={address.city}
-                  onChange={updateAddress}
-                  maxLength={100}
-                  autoComplete="address-level2"
-                  required
-                />
-              </label>
+                <label className="checkout-field">
+                  City
+                  <input
+                    name="city"
+                    value={address.city}
+                    onChange={updateAddress}
+                    maxLength={100}
+                    autoComplete="address-level2"
+                    required
+                  />
+                </label>
 
-              <label className="checkout-field">
-                Country
-                <input
-                  name="country"
-                  value={address.country}
-                  onChange={updateAddress}
-                  maxLength={100}
-                  autoComplete="country-name"
-                  required
-                />
-              </label>
+                <label className="checkout-field">
+                  Country
+                  <input
+                    name="country"
+                    value={address.country}
+                    onChange={updateAddress}
+                    maxLength={100}
+                    autoComplete="country-name"
+                    required
+                  />
+                </label>
 
-              <label className="checkout-field checkout-field-full">
-                Postal code <span className="checkout-optional">(optional)</span>
-                <input
-                  name="postal_code"
-                  value={address.postal_code}
-                  onChange={updateAddress}
-                  maxLength={20}
-                  autoComplete="postal-code"
-                />
-              </label>
-            </div>
+                <label className="checkout-field checkout-field-full">
+                  Postal code{" "}
+                  <span className="checkout-optional">(optional)</span>
+                  <input
+                    name="postal_code"
+                    value={address.postal_code}
+                    onChange={updateAddress}
+                    maxLength={20}
+                    autoComplete="postal-code"
+                  />
+                </label>
+              </div>
+            )}
 
             <div className="checkout-divider" />
 
             <div className="checkout-section-heading">
-              <span className="checkout-section-number">02</span>
+              <span className="checkout-section-number">
+                {isDigitalOnly ? "02" : "02"}
+              </span>
               <div>
                 <h2>Discount code</h2>
                 <p>Have a coupon? Enter it below.</p>
@@ -288,7 +380,8 @@ export default function CheckoutForm({ customerEmail, customerName }) {
             </div>
 
             <label className="checkout-field">
-              Coupon code <span className="checkout-optional">(optional)</span>
+              Coupon code{" "}
+              <span className="checkout-optional">(optional)</span>
               <input
                 value={couponCode}
                 onChange={(event) => setCouponCode(event.target.value)}
@@ -304,14 +397,18 @@ export default function CheckoutForm({ customerEmail, customerName }) {
               <span className="checkout-section-number">03</span>
               <div>
                 <h2>Payment</h2>
-                <p>Complete your order using the demo checkout.</p>
+                <p>
+                  {isDigitalOnly
+                    ? "Complete your digital order using simulated checkout."
+                    : "Complete your order using the simulated checkout."}
+                </p>
               </div>
             </div>
 
             <div className="checkout-payment-note">
               <span className="checkout-payment-icon">ⓘ</span>
               <div>
-                <strong>Demo payment</strong>
+                <strong>Simulated payment</strong>
                 <p>
                   This is a simulated transaction. No real payment will be
                   collected.
@@ -334,8 +431,8 @@ export default function CheckoutForm({ customerEmail, customerName }) {
             </button>
 
             <p className="checkout-submit-note">
-              Your final price, stock availability and coupon discount are
-              verified when you place the order.
+              Your final price and coupon discount are verified when you
+              place the order.
             </p>
           </form>
         </div>
@@ -346,6 +443,7 @@ export default function CheckoutForm({ customerEmail, customerName }) {
               <div className="checkout-eyebrow">Order summary</div>
               <h2>Your items</h2>
             </div>
+
             <span className="checkout-item-count">
               {items.reduce(
                 (count, item) => count + Number(item.quantity || 0),
@@ -360,16 +458,28 @@ export default function CheckoutForm({ customerEmail, customerName }) {
               const currency = String(item.currency || "USD").toUpperCase();
 
               return (
-                <div className="checkout-item" key={item.variantId}>
+                <div
+                  className="checkout-item"
+                  key={item.digitalProductId || item.variantId}
+                >
                   <div className="checkout-item-details">
                     <strong>
-                      {item.name || item.productName || item.title || "Product"}
+                      {item.name ||
+                        item.productName ||
+                        item.title ||
+                        "Product"}
                     </strong>
-                    <span>Quantity: {item.quantity}</span>
+
+                    <span>
+                      {isDigitalOnly ? "Digital product · " : ""}
+                      Quantity: {item.quantity}
+                    </span>
                   </div>
+
                   <strong className="checkout-item-price">
                     {formatMoney(
-                      Number(item.price || 0) * Number(item.quantity || 0),
+                      Number(item.price || 0) *
+                        Number(item.quantity || 0),
                       currency
                     )}
                   </strong>
@@ -387,8 +497,8 @@ export default function CheckoutForm({ customerEmail, customerName }) {
             ))}
 
             <div className="checkout-shipping-row">
-              <span>Shipping</span>
-              <strong>Free</strong>
+              <span>{isDigitalOnly ? "Delivery" : "Shipping"}</span>
+              <strong>{isDigitalOnly ? "Digital" : "Free"}</strong>
             </div>
           </div>
 
@@ -405,7 +515,7 @@ export default function CheckoutForm({ customerEmail, customerName }) {
 
       <footer className="checkout-footer">
         <span>OnionFrys</span>
-        <span>Demo checkout · No real payment collection</span>
+        <span>Simulated checkout · No real payment collection</span>
       </footer>
     </section>
   );
