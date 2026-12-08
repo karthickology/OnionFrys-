@@ -7,7 +7,7 @@ export default async function DigitalProductsPage({ searchParams }) {
   const collectionSlug = params?.collection;
 
   const supabase = await createDigitalServerClient();
- 
+
   const { data: collections } = await supabase
     .from("digital_collections")
     .select("id, name, slug")
@@ -44,21 +44,46 @@ export default async function DigitalProductsPage({ searchParams }) {
     return (
       <main className="digital-container digital-section">
         <h1>Products are temporarily unavailable.</h1>
+        <Link href="/digital">Return to Digital Home</Link>
       </main>
     );
   }
 
+  const activeCollection = (collections || []).find(
+    (item) => item.slug === collectionSlug
+  );
+
   return (
     <main className="digital-container digital-section">
+      <nav className="digital-breadcrumb" aria-label="Breadcrumb">
+        <Link href="/digital">Digital Home</Link>
+        <span>/</span>
+        <span aria-current="page">Digital Products</span>
+        {activeCollection && (
+          <>
+            <span>/</span>
+            <span aria-current="page">{activeCollection.name}</span>
+          </>
+        )}
+      </nav>
+
       <span className="digital-eyebrow">ONIONFRYS DIGITAL</span>
-      <h1 className="digital-page-title">Digital products</h1>
+
+      <h1 className="digital-page-title">
+        {activeCollection?.name || "Digital products"}
+      </h1>
 
       <p className="digital-page-description">
         Discover resources, templates, creative assets and useful tools.
       </p>
 
-      <nav className="digital-filter-list">
-        <Link href="/digital/products">All products</Link>
+      <nav className="digital-filter-list" aria-label="Product collections">
+        <Link
+          href="/digital/products"
+          className={!collectionSlug ? "active" : ""}
+        >
+          All products
+        </Link>
 
         {(collections || []).map((collection) => (
           <Link
