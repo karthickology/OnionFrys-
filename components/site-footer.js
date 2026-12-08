@@ -25,8 +25,6 @@ export default function SiteFooter() {
   return (
     <footer className="of-footer">
       <div className="of-footer-main">
-
-        {/* Brand */}
         <div className="of-footer-brand">
           <FooterLogo />
 
@@ -36,10 +34,7 @@ export default function SiteFooter() {
             A little happier everyday.
           </p>
 
-          <div
-            className="of-footer-socials"
-            aria-label="Social media"
-          >
+          <div className="of-footer-socials" aria-label="Social media">
             <span aria-label="Instagram">◎</span>
             <span aria-label="TikTok">♪</span>
             <span aria-label="YouTube">▶</span>
@@ -47,16 +42,15 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        {/* Shop */}
         <div className="of-footer-column">
           <h3>Shop</h3>
           <Link href="/products">Products</Link>
           <Link href="/products">Categories</Link>
           <Link href="/products?sort=newest">New Arrivals</Link>
           <Link href="/products?sort=featured">Best Sellers</Link>
+          <Link href="/digital">Digital Products</Link>
         </div>
 
-        {/* About */}
         <div className="of-footer-column">
           <h3>About</h3>
           <Link href="/#about">Our Story</Link>
@@ -65,7 +59,6 @@ export default function SiteFooter() {
           <Link href="/#about">Contact</Link>
         </div>
 
-        {/* Support */}
         <div className="of-footer-column">
           <h3>Support</h3>
           <Link href="/account">FAQs</Link>
@@ -74,7 +67,6 @@ export default function SiteFooter() {
           <Link href="/account">Track Order</Link>
         </div>
 
-        {/* Newsletter */}
         <div className="of-footer-newsletter">
           <h3>Join our vibe</h3>
 
@@ -101,10 +93,8 @@ export default function SiteFooter() {
             Newsletter signup will be available soon.
           </small>
         </div>
-
       </div>
 
-      {/* Bottom footer */}
       <div className="of-footer-bottom">
         <span>
           © {new Date().getFullYear()} OnionFrys. All rights reserved.
