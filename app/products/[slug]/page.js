@@ -76,8 +76,12 @@ export default async function ProductDetailPage({ params }) {
         </Link>
 
         <nav>
-          <Link href="/products">All products</Link>
-          <Link href="/account">My account</Link>
+          <Link href="/">Home</Link>
+          <Link href="/products">Shop</Link>
+          <Link href="/digital">Digital</Link>
+          <Link href="/compare">Compare</Link>
+          <Link href="/account">Account</Link>
+          <Link href="/account/wishlist">Wishlist</Link>
           <CartLink />
         </nav>
       </header>
@@ -160,7 +164,7 @@ export default async function ProductDetailPage({ params }) {
               >
                 <span />
                 {product.stock === null
-                  ? "Inventory not configured"
+                  ? "Availability information unavailable"
                   : inStock
                     ? `${product.stock} available`
                     : "Currently out of stock"}
@@ -282,7 +286,14 @@ export default async function ProductDetailPage({ params }) {
 
       <footer className="catalog-footer">
         <span>onionfrys. — Essentials for everyday.</span>
-        <Link href="/products">Explore more</Link>
+
+        <nav>
+          <Link href="/">Home</Link>
+          <Link href="/digital">Digital Products</Link>
+          <Link href="/account">Account</Link>
+          <Link href="/account/wishlist">Wishlist</Link>
+          <Link href="/cart">Cart</Link>
+        </nav>
       </footer>
     </main>
   );
