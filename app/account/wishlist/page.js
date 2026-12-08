@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCatalogue } from "@/lib/catalog";
+import { CartLink } from "@/components/cart-controls";
 import WishlistButton from "@/components/wishlist-button";
 import SignOutButton from "@/components/sign-out-button";
 import "./wishlist.css";
@@ -67,7 +68,12 @@ export default async function WishlistPage() {
         </Link>
 
         <nav className="wishlist-header-actions">
-          <Link href="/account">My account</Link>
+          <Link href="/">Home</Link>
+          <Link href="/products">Shop</Link>
+          <Link href="/digital">Digital</Link>
+          <Link href="/compare">Compare</Link>
+          <Link href="/account">Account</Link>
+          <CartLink />
           <SignOutButton />
         </nav>
       </header>
@@ -95,7 +101,7 @@ export default async function WishlistPage() {
             <div className="wishlist-empty-icon">♡</div>
             <h2>Your wishlist is empty</h2>
             <p>Save products you like and find them here later.</p>
-            <Link href="/" className="wishlist-shop-button">
+            <Link href="/products" className="wishlist-shop-button">
               Explore products
             </Link>
           </div>
@@ -154,6 +160,18 @@ export default async function WishlistPage() {
           ← Back to my account
         </Link>
       </section>
+
+      <footer className="wishlist-footer">
+        <p>© {new Date().getFullYear()} OnionFrys</p>
+        <nav>
+          <Link href="/">Home</Link>
+          <Link href="/products">Shop</Link>
+          <Link href="/digital">Digital Products</Link>
+          <Link href="/account">Account</Link>
+          <Link href="/cart">Cart</Link>
+        </nav>
+      </footer>
     </main>
   );
 }
+
