@@ -4,13 +4,18 @@ import { createDigitalServerClient } from "@/lib/digital/supabase";
 
 export const dynamic = "force-dynamic";
 
+const SECTION_KEYS = [
+  "made_for_your_space",
+  "details_matter",
+];
+
 export default async function DigitalHomePage() {
   const supabase = await createDigitalServerClient();
 
   const [
-    { data: collections },
-    { data: sections },
-    { data: products },
+    { data: collections, error: collectionsError },
+    { data: sections, error: sectionsError },
+    { data: products, error: productsError },
   ] = await Promise.all([
     supabase
       .from("digital_collections")
@@ -31,21 +36,24 @@ export default async function DigitalHomePage() {
       .order("sort_order"),
   ]);
 
+  if (collectionsError) throw new Error(collectionsError.message);
+  if (sectionsError) throw new Error(sectionsError.message);
+  if (productsError) throw new Error(productsError.message);
+
   const allProducts = products || [];
 
-  const featuredSections = (sections || []).map((section) => {
-    const selectedProducts = (section.product_ids || [])
-      .map((id) => allProducts.find((product) => product.id === id))
-      .filter(Boolean);
-
-    return {
+  const featuredSections = (sections || [])
+    .filter((section) => SECTION_KEYS.includes(section.section_key))
+    .map((section) => ({
       ...section,
-      products: selectedProducts,
-    };
-  });
+      products: (section.product_ids || [])
+        .map((id) => allProducts.find((product) => product.id === id))
+        .filter(Boolean),
+    }));
 
   return (
     <main>
+      {/* Digital storefront hero */}
       <section className="digital-hero">
         <div className="digital-container">
           <span className="digital-eyebrow">
@@ -69,6 +77,7 @@ export default async function DigitalHomePage() {
         </div>
       </section>
 
+      {/* Collections */}
       <section className="digital-section digital-container">
         <div className="digital-section-heading">
           <div>
@@ -96,6 +105,7 @@ export default async function DigitalHomePage() {
         </div>
       </section>
 
+      {/* Admin-managed homepage sections */}
       {featuredSections.map((section) => (
         <section
           className="digital-section digital-container"
@@ -105,7 +115,7 @@ export default async function DigitalHomePage() {
             <div style={{ marginBottom: "24px" }}>
               <img
                 src={section.cover_image_url}
-                alt={section.heading}
+                alt={section.heading || "Digital collection"}
                 style={{
                   display: "block",
                   width: "100%",
@@ -132,13 +142,14 @@ export default async function DigitalHomePage() {
               )}
             </div>
 
-            {section.button_text && section.button_url && (
-              <Link href={section.button_url}>
-                {section.button_text} →
+            {(section.button_text || section.button_url) && (
+              <Link href={section.button_url || "/digital/products"}>
+                {section.button_text || "View all products"} →
               </Link>
             )}
           </div>
 
+          {/* Only products selected in the admin appear here */}
           {section.products.length > 0 && (
             <div className="digital-product-grid">
               {section.products.map((product) => (
@@ -162,13 +173,14 @@ export default async function DigitalHomePage() {
 
                   <div className="digital-product-info">
                     <h3>{product.title}</h3>
+
                     <p>{product.subtitle || product.summary}</p>
 
                     <strong>
                       {product.product_type === "external"
                         ? "Visit seller"
-                        : `${product.currency} ${Number(
-                            product.price
+                        : `${product.currency || "AED"} ${Number(
+                            product.price || 0
                           ).toFixed(2)}`}
                     </strong>
                   </div>
