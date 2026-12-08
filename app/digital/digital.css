@@ -571,3 +571,31 @@
 }
 
 
+
+
+.digital-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: #888;
+  font-size: 13px;
+}
+
+.digital-breadcrumb a {
+  color: #555;
+  text-decoration: none;
+}
+
+.digital-breadcrumb a:hover {
+  color: #8b9b48;
+}
+
+.digital-breadcrumb span:last-child {
+  color: #222;
+  font-weight: 600;
+}
+
+
+
