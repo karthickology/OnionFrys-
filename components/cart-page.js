@@ -6,6 +6,7 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/format-price";
 import {
   cartEventName,
+  getCartItemKey,
   readCart,
   removeCartItem,
   updateCartItem,
@@ -45,29 +46,48 @@ export default function CartPage() {
     }, {});
   }, [items]);
 
+  const hasDigitalItems = items.some(
+    (item) => Boolean(item.digitalProductId)
+  );
+
+  const hasPhysicalItems = items.some(
+    (item) => !item.digitalProductId
+  );
+
+  const isMixedCart = hasDigitalItems && hasPhysicalItems;
+
   function changeQuantity(item, value) {
+    const isDigital = Boolean(item.digitalProductId);
     const stock = Number(item.stock);
-    const maxStock =
-      Number.isFinite(stock) && stock > 0 ? stock : 1;
+
+    const maxQuantity = isDigital
+      ? 20
+      : Number.isFinite(stock) && stock > 0
+        ? stock
+        : 1;
 
     const quantity = Math.max(
       1,
-      Math.min(Math.floor(Number(value) || 1), maxStock)
+      Math.min(Math.floor(Number(value) || 1), maxQuantity)
     );
 
-    updateCartItem(item.variantId, quantity);
+    updateCartItem(getCartItemKey(item), quantity);
     setItems(readCart());
   }
 
   function removeItem(item) {
-    removeCartItem(item.variantId);
+    removeCartItem(getCartItemKey(item));
     setItems(readCart());
   }
+
+  const continueShoppingHref = hasDigitalItems && !hasPhysicalItems
+    ? "/digital/products"
+    : "/products";
 
   return (
     <main className="cart-page">
       <div className="cart-topbar">
-        <Link href="/products">← Continue shopping</Link>
+        <Link href={continueShoppingHref}>← Continue shopping</Link>
         <Link href="/" className="cart-brand">
           onion<span>frys.</span>
         </Link>
@@ -78,6 +98,7 @@ export default function CartPage() {
           <span className="cart-eyebrow">YOUR SELECTION</span>
           <h1>Your cart.</h1>
         </div>
+
         {ready && items.length > 0 && (
           <span className="cart-item-count">
             {items.reduce(
@@ -99,6 +120,10 @@ export default function CartPage() {
           <Link href="/products" className="cart-primary-link">
             Explore products
           </Link>
+          <p>
+            Looking for digital products?{" "}
+            <Link href="/digital/products">Explore digital products</Link>
+          </p>
         </section>
       ) : (
         <div className="cart-layout">
@@ -108,94 +133,116 @@ export default function CartPage() {
               <span>{items.length} products</span>
             </div>
 
-            {items.map((item) => (
-              <article
-                className="cart-item"
-                key={item.variantId}
-              >
-                {item.imageUrl ? (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.imageAlt || item.name}
-                  />
-                ) : (
-                  <div className="cart-image-placeholder">
-                    🛍️
-                  </div>
-                )}
+            {isMixedCart && (
+              <div className="cart-summary-note">
+                <span>!</span>
+                <p>
+                  Your cart contains both physical and digital products.
+                  Please check out one product type at a time.
+                </p>
+              </div>
+            )}
 
-                <div className="cart-item-info">
-                  <Link
-                    href={`/products/${item.slug}`}
-                    className="cart-item-name"
-                  >
-                    {item.name}
-                  </Link>
+            {items.map((item) => {
+              const isDigital = Boolean(item.digitalProductId);
+              const productHref = isDigital
+                ? `/digital/${item.slug}`
+                : `/products/${item.slug}`;
 
-                  <p>
-                    {item.sku
-                      ? `SKU: ${item.sku}`
-                      : "Standard item"}
-                  </p>
+              const maxQuantity = isDigital
+                ? 20
+                : Number(item.stock) > 0
+                  ? Number(item.stock)
+                  : 1;
 
-                  <strong className="cart-item-unit-price">
-                    {formatPrice(item.price, item.currency)}
-                  </strong>
+              return (
+                <article
+                  className="cart-item"
+                  key={getCartItemKey(item)}
+                >
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.imageAlt || item.name}
+                    />
+                  ) : (
+                    <div className="cart-image-placeholder">
+                      🛍️
+                    </div>
+                  )}
 
-                  <div className="cart-item-actions">
-                    <div className="cart-quantity-control">
+                  <div className="cart-item-info">
+                    <Link
+                      href={productHref}
+                      className="cart-item-name"
+                    >
+                      {item.name || item.title}
+                    </Link>
+
+                    <p>
+                      {isDigital
+                        ? "Digital product"
+                        : item.sku
+                          ? `SKU: ${item.sku}`
+                          : "Standard item"}
+                    </p>
+
+                    <strong className="cart-item-unit-price">
+                      {formatPrice(item.price, item.currency)}
+                    </strong>
+
+                    <div className="cart-item-actions">
+                      <div className="cart-quantity-control">
+                        <button
+                          type="button"
+                          aria-label={`Decrease quantity of ${item.name}`}
+                          disabled={Number(item.quantity) <= 1}
+                          onClick={() =>
+                            changeQuantity(
+                              item,
+                              Number(item.quantity) - 1
+                            )
+                          }
+                        >
+                          −
+                        </button>
+
+                        <span>{item.quantity}</span>
+
+                        <button
+                          type="button"
+                          aria-label={`Increase quantity of ${item.name}`}
+                          disabled={Number(item.quantity) >= maxQuantity}
+                          onClick={() =>
+                            changeQuantity(
+                              item,
+                              Number(item.quantity) + 1
+                            )
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+
                       <button
                         type="button"
-                        aria-label={`Decrease quantity of ${item.name}`}
-                        disabled={Number(item.quantity) <= 1}
-                        onClick={() =>
-                          changeQuantity(
-                            item,
-                            Number(item.quantity) - 1
-                          )
-                        }
+                        className="cart-remove-button"
+                        onClick={() => removeItem(item)}
                       >
-                        −
-                      </button>
-
-                      <span>{item.quantity}</span>
-
-                      <button
-                        type="button"
-                        aria-label={`Increase quantity of ${item.name}`}
-                        disabled={
-                          Number(item.quantity) >=
-                          Number(item.stock)
-                        }
-                        onClick={() =>
-                          changeQuantity(
-                            item,
-                            Number(item.quantity) + 1
-                          )
-                        }
-                      >
-                        +
+                        Remove
                       </button>
                     </div>
-
-                    <button
-                      type="button"
-                      className="cart-remove-button"
-                      onClick={() => removeItem(item)}
-                    >
-                      Remove
-                    </button>
                   </div>
-                </div>
 
-                <strong className="cart-item-total">
-                  {formatPrice(
-                    Number(item.price) * Number(item.quantity),
-                    item.currency
-                  )}
-                </strong>
-              </article>
-            ))}
+                  <strong className="cart-item-total">
+                    {formatPrice(
+                      Number(item.price) * Number(item.quantity),
+                      item.currency
+                    )}
+                  </strong>
+                </article>
+              );
+            })}
           </section>
 
           <aside className="cart-summary">
@@ -212,24 +259,39 @@ export default function CartPage() {
             )}
 
             <p>
-              Shipping, discounts and final prices are
-              calculated at checkout.
+              {hasDigitalItems && !hasPhysicalItems
+                ? "No shipping required for digital products."
+                : "Shipping, discounts and final prices are calculated at checkout."}
             </p>
 
-            <Link
-              href="/checkout"
-              className="cart-primary-link"
-            >
-              Proceed to checkout →
-            </Link>
+            {isMixedCart ? (
+              <button
+                type="button"
+                className="cart-primary-link"
+                disabled
+              >
+                Separate your cart to continue
+              </button>
+            ) : (
+              <Link
+                href="/checkout"
+                className="cart-primary-link"
+              >
+                Proceed to checkout →
+              </Link>
+            )}
 
             <div className="cart-summary-note">
               <span>✓</span>
-              <p>Final stock and pricing are verified at checkout.</p>
+              <p>
+                {hasDigitalItems && !hasPhysicalItems
+                  ? "Digital product availability is verified at checkout."
+                  : "Final stock and pricing are verified at checkout."}
+              </p>
             </div>
 
             <Link
-              href="/products"
+              href={continueShoppingHref}
               className="cart-summary-continue"
             >
               Continue shopping
