@@ -36,7 +36,10 @@ export default async function DigitalProductPage({ params }) {
     ...gallery
       .map((item) => ({
         url: typeof item === "string" ? item : item?.url,
-        alt: typeof item === "string" ? product.title : item?.alt || product.title,
+        alt:
+          typeof item === "string"
+            ? product.title
+            : item?.alt || product.title,
       }))
       .filter((item) => item.url),
   ];
@@ -45,6 +48,14 @@ export default async function DigitalProductPage({ params }) {
 
   return (
     <main className="digital-container digital-section">
+      <nav className="digital-breadcrumb" aria-label="Breadcrumb">
+        <Link href="/digital">Digital Home</Link>
+        <span>/</span>
+        <Link href="/digital/products">Digital Products</Link>
+        <span>/</span>
+        <span aria-current="page">{product.title}</span>
+      </nav>
+
       <Link href="/digital/products" className="digital-back-link">
         ← Back to digital products
       </Link>
@@ -53,7 +64,10 @@ export default async function DigitalProductPage({ params }) {
         <div className="digital-detail-gallery">
           {images.length ? (
             images.map((image, index) => (
-              <div className="digital-detail-image" key={`${image.url}-${index}`}>
+              <div
+                className="digital-detail-image"
+                key={`${image.url}-${index}`}
+              >
                 <img src={image.url} alt={image.alt} />
               </div>
             ))
