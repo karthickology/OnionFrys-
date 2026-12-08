@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getLoyaltySummary } from "@/lib/loyalty";
 import SignOutButton from "@/components/sign-out-button";
+import { CartLink } from "@/components/cart-controls";
 import "./account.css";
 
 export const dynamic = "force-dynamic";
@@ -124,8 +125,18 @@ export default async function AccountPage() {
 
         <nav className="customer-header-actions">
           <Link href="/" className="customer-store-link">
-            Continue shopping
+            Home
           </Link>
+          <Link href="/products" className="customer-store-link">
+            Shop
+          </Link>
+          <Link href="/digital" className="customer-store-link">
+            Digital
+          </Link>
+          <Link href="/account/wishlist" className="customer-store-link">
+            Wishlist
+          </Link>
+          <CartLink />
           <SignOutButton />
         </nav>
       </header>
@@ -161,7 +172,6 @@ export default async function AccountPage() {
           </article>
         </section>
 
-        {/* Loyalty & Rewards */}
         <section className="customer-panel loyalty-panel">
           <div className="customer-panel-heading">
             <div>
@@ -368,6 +378,15 @@ export default async function AccountPage() {
 
       <footer className="customer-footer">
         <span>onion<span>frys.</span></span>
+
+        <nav className="customer-footer-nav">
+          <Link href="/">Home</Link>
+          <Link href="/products">Shop</Link>
+          <Link href="/digital">Digital Products</Link>
+          <Link href="/account/wishlist">Wishlist</Link>
+          <Link href="/cart">Cart</Link>
+        </nav>
+
         <span>Customer account</span>
       </footer>
     </main>
