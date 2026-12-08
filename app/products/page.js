@@ -39,10 +39,12 @@ export default async function ProductsPage({ searchParams }) {
         <nav>
           <Link href="/">Home</Link>
           <Link href="/products">Shop</Link>
+          <Link href="/digital">Digital</Link>
           <Link className="catalog-compare-nav" href="/compare">
             Compare
           </Link>
-          <Link href="/account">My account</Link>
+          <Link href="/account">Account</Link>
+          <Link href="/account/wishlist">Wishlist</Link>
         </nav>
       </header>
 
@@ -80,7 +82,13 @@ export default async function ProductsPage({ searchParams }) {
 
       <footer className="catalog-footer">
         <span>onionfrys. — Good things. Odd energy.</span>
-        <Link href="/">Back home</Link>
+
+        <nav>
+          <Link href="/">Home</Link>
+          <Link href="/digital">Digital Products</Link>
+          <Link href="/account">Account</Link>
+          <Link href="/account/wishlist">Wishlist</Link>
+        </nav>
       </footer>
     </main>
   );
