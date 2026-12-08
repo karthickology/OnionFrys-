@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 function makeSlug(value) {
   return value
@@ -38,6 +39,39 @@ function textToFaqs(value) {
     .filter((faq) => faq.question && faq.answer);
 }
 
+const imageBoxStyle = {
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "14px",
+  marginTop: "12px",
+};
+
+const imageCardStyle = {
+  width: "150px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "8px",
+};
+
+const previewStyle = {
+  width: "150px",
+  height: "125px",
+  objectFit: "cover",
+  border: "1px solid #e5e5e5",
+  borderRadius: "8px",
+  background: "#f7f7f7",
+};
+
+const removeButtonStyle = {
+  padding: "7px 10px",
+  border: "1px solid #e2dada",
+  borderRadius: "6px",
+  background: "#fff",
+  color: "#a33",
+  fontSize: "11px",
+  cursor: "pointer",
+};
+
 export default function DigitalProductForm({ product = null }) {
   const router = useRouter();
   const editing = Boolean(product);
@@ -62,8 +96,17 @@ export default function DigitalProductForm({ product = null }) {
     status: product?.status || "draft",
   });
 
+  const [coverImage, setCoverImage] = useState(
+    product?.cover_image_url || ""
+  );
+
+  const [galleryImages, setGalleryImages] = useState(
+    Array.isArray(product?.gallery) ? product.gallery : []
+  );
+
   const [slugManuallyChanged, setSlugManuallyChanged] = useState(editing);
   const [loading, setLoading] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [message, setMessage] = useState("");
 
   function updateField(name, value) {
@@ -81,6 +124,76 @@ export default function DigitalProductForm({ product = null }) {
     }));
   }
 
+  async function uploadImages(files, type) {
+    if (!files?.length) return;
+
+    const supabase = createClient();
+
+    if (!supabase) {
+      setMessage("Supabase connection is unavailable.");
+      return;
+    }
+
+    setUploadingImages(true);
+    setMessage("");
+
+    try {
+      const uploadedUrls = [];
+
+      for (const file of Array.from(files)) {
+        if (!file.type.startsWith("image/")) {
+          throw new Error("Please select image files only.");
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error("Each image must be smaller than 5 MB.");
+        }
+
+        const extension =
+          file.name.split(".").pop()?.toLowerCase() || "jpg";
+
+        const filePath = `digital-products/${crypto.randomUUID()}.${extension}`;
+
+        const { error } = await supabase.storage
+          .from("product-images")
+          .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type,
+          });
+
+        if (error) throw error;
+
+        const { data } = supabase.storage
+          .from("product-images")
+          .getPublicUrl(filePath);
+
+        uploadedUrls.push(data.publicUrl);
+      }
+
+      if (type === "cover") {
+        setCoverImage(uploadedUrls[0]);
+      } else {
+        setGalleryImages((previous) => [
+          ...previous,
+          ...uploadedUrls,
+        ]);
+      }
+
+      setMessage("Image upload completed.");
+    } catch (error) {
+      setMessage(error.message || "Image upload failed.");
+    } finally {
+      setUploadingImages(false);
+    }
+  }
+
+  function removeGalleryImage(index) {
+    setGalleryImages((previous) =>
+      previous.filter((_, imageIndex) => imageIndex !== index)
+    );
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -92,7 +205,9 @@ export default function DigitalProductForm({ product = null }) {
       id: product?.id,
       price: Number(form.price),
       compare_at_price:
-        form.compare_at_price === "" ? null : Number(form.compare_at_price),
+        form.compare_at_price === ""
+          ? null
+          : Number(form.compare_at_price),
       features: form.features
         .split("\n")
         .map((item) => item.trim())
@@ -102,6 +217,8 @@ export default function DigitalProductForm({ product = null }) {
         .map((item) => item.trim())
         .filter(Boolean),
       faqs: textToFaqs(form.faqs),
+      cover_image_url: coverImage || null,
+      gallery: galleryImages,
     };
 
     try {
@@ -297,6 +414,105 @@ export default function DigitalProductForm({ product = null }) {
             <div className="digital-form-section-heading">
               <div>
                 <span className="digital-form-step">03</span>
+                <h2>Product images</h2>
+              </div>
+              <p>Upload the main image and additional product gallery images.</p>
+            </div>
+
+            <div style={{ display: "grid", gap: "24px" }}>
+              <div>
+                <label>
+                  Cover image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingImages}
+                    onChange={(event) => {
+                      uploadImages(event.target.files, "cover");
+                      event.target.value = "";
+                    }}
+                  />
+                  <small>Maximum 5 MB. This is the main product image.</small>
+                </label>
+
+                {coverImage && (
+                  <div style={{ ...imageBoxStyle, marginTop: "12px" }}>
+                    <div style={imageCardStyle}>
+                      <img
+                        src={coverImage}
+                        alt="Product cover preview"
+                        style={previewStyle}
+                      />
+                      <button
+                        type="button"
+                        style={removeButtonStyle}
+                        onClick={() => setCoverImage("")}
+                      >
+                        Remove cover
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label>
+                  Additional gallery images
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={uploadingImages}
+                    onChange={(event) => {
+                      uploadImages(event.target.files, "gallery");
+                      event.target.value = "";
+                    }}
+                  />
+                  <small>You can select multiple images. Maximum 5 MB each.</small>
+                </label>
+
+                {galleryImages.length > 0 && (
+                  <div style={imageBoxStyle}>
+                    {galleryImages.map((image, index) => {
+                      const imageUrl =
+                        typeof image === "string" ? image : image.url;
+
+                      return (
+                        <div
+                          key={`${imageUrl}-${index}`}
+                          style={imageCardStyle}
+                        >
+                          <img
+                            src={imageUrl}
+                            alt={`Product gallery image ${index + 1}`}
+                            style={previewStyle}
+                          />
+                          <button
+                            type="button"
+                            style={removeButtonStyle}
+                            onClick={() => removeGalleryImage(index)}
+                          >
+                            Remove image
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {uploadingImages && (
+                <p style={{ margin: 0, fontSize: "12px", color: "#555" }}>
+                  Uploading images...
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section className="digital-form-section">
+            <div className="digital-form-section-heading">
+              <div>
+                <span className="digital-form-step">04</span>
                 <h2>Product content</h2>
               </div>
               <p>Tell customers what is included and what they need.</p>
@@ -354,7 +570,7 @@ export default function DigitalProductForm({ product = null }) {
           <section className="digital-form-section digital-form-side-card">
             <div className="digital-form-section-heading">
               <div>
-                <span className="digital-form-step">04</span>
+                <span className="digital-form-step">05</span>
                 <h2>Publishing</h2>
               </div>
             </div>
@@ -371,9 +587,7 @@ export default function DigitalProductForm({ product = null }) {
                 <option value="published">Published</option>
                 <option value="archived">Archived</option>
               </select>
-              <small>
-                Draft products are not publicly published.
-              </small>
+              <small>Draft products are not publicly published.</small>
             </label>
           </section>
 
@@ -381,7 +595,7 @@ export default function DigitalProductForm({ product = null }) {
             <section className="digital-form-section digital-form-side-card">
               <div className="digital-form-section-heading">
                 <div>
-                  <span className="digital-form-step">05</span>
+                  <span className="digital-form-step">06</span>
                   <h2>Seller details</h2>
                 </div>
                 <p>Connect the product to its external seller.</p>
@@ -421,9 +635,7 @@ export default function DigitalProductForm({ product = null }) {
                     }
                     placeholder="https://example.com/?ref=..."
                   />
-                  <small>
-                    Use this if you have an affiliate tracking link.
-                  </small>
+                  <small>Use this if you have an affiliate tracking link.</small>
                 </label>
               </div>
             </section>
@@ -454,7 +666,7 @@ export default function DigitalProductForm({ product = null }) {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || uploadingImages}
           className="digital-admin-primary-button"
         >
           {loading
