@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createDigitalServerClient } from "@/lib/digital/supabase";
+import DigitalAddToCartButton from "@/components/digital-add-to-cart-button";
 
 export default async function DigitalProductPage({ params }) {
   const { slug } = await params;
@@ -113,10 +114,16 @@ export default async function DigitalProductPage({ params }) {
               Visit seller →
             </Link>
           ) : (
-            <p className="digital-purchase-notice">
-              Digital checkout will be connected to your existing
-              OnionFrys checkout in the checkout integration step.
-            </p>
+            <DigitalAddToCartButton
+              product={{
+                id: product.id,
+                title: product.title,
+                slug: product.slug,
+                price: product.price,
+                currency: product.currency,
+                cover_image_url: product.cover_image_url,
+              }}
+            />
           )}
 
           {product.licence && (
