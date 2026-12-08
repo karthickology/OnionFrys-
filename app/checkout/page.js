@@ -1,5 +1,4 @@
 
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import CheckoutForm from "@/components/checkout-form";
@@ -29,21 +28,6 @@ export default async function CheckoutPage() {
 
   return (
     <main className="checkout-shell">
-      <header className="checkout-route-header">
-        <Link href="/" className="checkout-route-brand">
-          onion<span>frys.</span>
-        </Link>
-
-        <nav>
-          <Link href="/">Home</Link>
-          <Link href="/products">Shop</Link>
-          <Link href="/digital">Digital</Link>
-          <Link href="/account">Account</Link>
-          <Link href="/account/wishlist">Wishlist</Link>
-          <Link href="/cart">Cart</Link>
-        </nav>
-      </header>
-
       <CheckoutForm
         customerEmail={user.email || ""}
         customerName={
