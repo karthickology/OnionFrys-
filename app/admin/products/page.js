@@ -1,129 +1,234 @@
 
 import Link from "next/link";
-import ProductCatalog from "@/components/product-catalog";
-import { getCatalogue } from "@/lib/catalog";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProductsPage({ searchParams }) {
-  const params = await searchParams;
-  const selectedCategory = params?.category || "";
+function formatPrice(price, currency = "AED") {
+  return new Intl.NumberFormat("en-AE", {
+    style: "currency",
+    currency,
+  }).format(Number(price || 0));
+}
 
-  let catalogue = {
-    products: [],
-    categories: [],
-    total: 0,
-    hasMore: false,
-  };
+export default async function AdminProductsPage() {
+  const supabase = await createClient();
 
-  let error = null;
-
-  try {
-    catalogue = await getCatalogue({
-      page: 1,
-      pageSize: 24,
-      category: selectedCategory,
-      sort: "featured",
-    });
-  } catch (err) {
-    error = err.message || "Unable to load the catalogue.";
+  if (!supabase) {
+    redirect("/login?next=/admin/products");
   }
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login?next=/admin/products");
+  }
+
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+
+  if (isAdmin !== true) {
+    redirect("/admin");
+  }
+
+  const { data: products, error } = await supabase
+    .from("products")
+    .select(`
+      id,
+      name,
+      slug,
+      price,
+      currency,
+      status,
+      is_featured,
+      product_images (
+        storage_path,
+        sort_order
+      )
+    `)
+    .order("created_at", { ascending: false });
+
+  const productList = (products || []).map((product) => {
+    const images = [...(product.product_images || [])].sort(
+      (a, b) => (a.sort_order || 0) - (b.sort_order || 0)
+    );
+
+    const firstImage = images[0];
+
+    const imageUrl = firstImage
+      ? supabase.storage
+          .from("product-images")
+          .getPublicUrl(firstImage.storage_path).data.publicUrl
+      : null;
+
+    return {
+      ...product,
+      imageUrl,
+    };
+  });
+
+  const totalProducts = productList.length;
+
+  const publishedProducts = productList.filter(
+    (product) => product.status === "published"
+  ).length;
+
+  const draftProducts = productList.filter(
+    (product) => product.status === "draft"
+  ).length;
+
+  const featuredProducts = productList.filter(
+    (product) => product.is_featured
+  ).length;
+
   return (
-    <main className="catalog-page of-catalog-page">
-      <header className="catalog-topbar of-catalog-header">
-        <Link className="catalog-brand" href="/" aria-label="OnionFrys home">
-          onion<span>frys.</span>
-        </Link>
+    <main className="admin-products-page">
 
-        <nav aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link className="of-catalog-active-link" href="/products">
-            Shop
-          </Link>
-          <Link className="catalog-compare-nav" href="/compare">
-            Compare
-          </Link>
-          <Link href="/account">My account</Link>
-        </nav>
-      </header>
-
-      <section className="catalog-intro of-catalog-intro">
-        <div className="of-catalog-intro-copy">
-          <span className="of-catalog-kicker">
-            THE ONIONFRYS COLLECTION
-          </span>
-
-          <h1>
-            Find your
-            <br />
-            <em>next thing.</em>
-          </h1>
-
-          <p>
-            Useful things, odd things, and a few things you didn't
-            know you needed.
-          </p>
-
-          <div className="of-catalog-intro-note">
-            <span className="of-catalog-note-dot" />
-            A considered collection of everyday finds.
-          </div>
+      <div className="admin-products-header">
+        <div>
+          <span className="eyebrow">WORKSPACE / CATALOGUE</span>
+          <h1>Products</h1>
+          <p>Manage your product catalogue and storefront listings.</p>
         </div>
 
-        <div className="of-catalog-intro-art" aria-hidden="true">
-          <span className="of-catalog-art-orbit of-catalog-art-orbit-one" />
-          <span className="of-catalog-art-orbit of-catalog-art-orbit-two" />
-          <span className="of-catalog-art-center">of.</span>
-          <span className="of-catalog-art-caption">
-            GOOD THINGS
-            <br />
-            ODD ENERGY.
-          </span>
-          <span className="of-catalog-art-index">01 / THE EDIT</span>
+        <Link
+          href="/admin/products/new"
+          className="button primary"
+        >
+          + Add new product
+        </Link>
+      </div>
+
+      <section className="admin-products-stats">
+        <div className="admin-products-stat">
+          <span>Total products</span>
+          <strong>{totalProducts}</strong>
+        </div>
+
+        <div className="admin-products-stat">
+          <span>Published</span>
+          <strong>{publishedProducts}</strong>
+        </div>
+
+        <div className="admin-products-stat">
+          <span>Drafts</span>
+          <strong>{draftProducts}</strong>
+        </div>
+
+        <div className="admin-products-stat">
+          <span>Featured</span>
+          <strong>{featuredProducts}</strong>
         </div>
       </section>
 
-      <section className="catalog-content of-catalog-content">
-        <div className="of-catalog-section-heading">
+      <section className="admin-products-table-section">
+
+        <div className="admin-products-table-heading">
           <div>
-            <span className="of-catalog-kicker">THE COLLECTION</span>
-            <h2>Objects worth discovering.</h2>
+            <h2>Product catalogue</h2>
+            <p>{totalProducts} products in your catalogue</p>
           </div>
-          <span className="of-catalog-heading-side">
-            A little different. A little useful.
-          </span>
         </div>
 
         {error ? (
           <div className="catalog-notice" role="alert">
-            <strong>Catalogue temporarily unavailable.</strong>
-            <p>{error}</p>
+            Unable to load products: {error.message}
+          </div>
+        ) : productList.length === 0 ? (
+          <div className="admin-products-empty">
+            <h3>No products yet</h3>
+            <p>Create your first product to start building your catalogue.</p>
+
+            <Link
+              href="/admin/products/new"
+              className="button primary"
+            >
+              Add your first product
+            </Link>
           </div>
         ) : (
-          <ProductCatalog
-            products={catalogue.products}
-            categories={catalogue.categories}
-            initialCategory={selectedCategory}
-            initialTotal={catalogue.total}
-            initialHasMore={catalogue.hasMore}
-          />
+          <div className="admin-products-table-wrap">
+            <table className="admin-products-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Featured</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {productList.map((product) => (
+                  <tr key={product.id}>
+                    <td>
+                      <div className="admin-products-product-cell">
+
+                        {product.imageUrl ? (
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="admin-products-thumbnail"
+                          />
+                        ) : (
+                          <div className="admin-products-thumbnail admin-products-no-image">
+                            <span>OF</span>
+                          </div>
+                        )}
+
+                        <div>
+                          <strong>{product.name}</strong>
+                          <span>/{product.slug}</span>
+                        </div>
+
+                      </div>
+                    </td>
+
+                    <td className="admin-products-price">
+                      {formatPrice(product.price, product.currency)}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`admin-products-status ${
+                          product.status === "published"
+                            ? "is-published"
+                            : "is-draft"
+                        }`}
+                      >
+                        {product.status}
+                      </span>
+                    </td>
+
+                    <td>
+                      {product.is_featured ? (
+                        <span className="admin-products-featured">
+                          ★ Featured
+                        </span>
+                      ) : (
+                        <span className="admin-products-muted">—</span>
+                      )}
+                    </td>
+
+                    <td>
+                      <Link
+                        href={`/admin/products/${product.slug}`}
+                        className="admin-products-edit-link"
+                      >
+                        Edit description →
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
+
       </section>
-
-      <footer className="catalog-footer of-catalog-footer">
-        <div>
-          <Link className="of-catalog-footer-brand" href="/">
-            onion<span>frys.</span>
-          </Link>
-          <p>Good things. Odd energy.</p>
-        </div>
-
-        <div className="of-catalog-footer-bottom">
-          <span>Find your next thing.</span>
-          <Link href="/">Back home ↗</Link>
-        </div>
-      </footer>
     </main>
   );
 }
