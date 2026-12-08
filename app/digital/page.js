@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { createDigitalServerClient } from "@/lib/digital/supabase";
 
+export const dynamic = "force-dynamic";
+
 export default async function DigitalHomePage() {
-  const supabase = await createDigitalServerClient(); 
+  const supabase = await createDigitalServerClient();
 
   const [
-    { data: collections }, 
+    { data: collections },
     { data: sections },
     { data: products },
   ] = await Promise.all([
@@ -26,20 +28,19 @@ export default async function DigitalHomePage() {
       .from("digital_products")
       .select("*")
       .eq("status", "published")
-      .order("sort_order")
-      .limit(12),
+      .order("sort_order"),
   ]);
 
+  const allProducts = products || [];
+
   const featuredSections = (sections || []).map((section) => {
-    const selected = (section.product_ids || [])
-      .map((id) => (products || []).find((product) => product.id === id))
+    const selectedProducts = (section.product_ids || [])
+      .map((id) => allProducts.find((product) => product.id === id))
       .filter(Boolean);
 
     return {
       ...section,
-      products: selected.length
-        ? selected
-        : (products || []).slice(0, 4),
+      products: selectedProducts,
     };
   });
 
@@ -47,7 +48,9 @@ export default async function DigitalHomePage() {
     <main>
       <section className="digital-hero">
         <div className="digital-container">
-          <span className="digital-eyebrow">THE DIGITAL COLLECTION</span>
+          <span className="digital-eyebrow">
+            THE DIGITAL COLLECTION
+          </span>
 
           <h1>
             Ideas, tools
@@ -73,7 +76,9 @@ export default async function DigitalHomePage() {
             <h2>Browse collections</h2>
           </div>
 
-          <Link href="/digital/products">View all products →</Link>
+          <Link href="/digital/products">
+            View all products →
+          </Link>
         </div>
 
         <div className="digital-collection-grid">
@@ -96,47 +101,81 @@ export default async function DigitalHomePage() {
           className="digital-section digital-container"
           key={section.id}
         >
+          {section.cover_image_url && (
+            <div style={{ marginBottom: "24px" }}>
+              <img
+                src={section.cover_image_url}
+                alt={section.heading}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  maxHeight: "360px",
+                  objectFit: "cover",
+                  borderRadius: "12px",
+                }}
+              />
+            </div>
+          )}
+
           <div className="digital-section-heading">
             <div>
-              <span className="digital-eyebrow">THE COLLECTION</span>
+              {section.eyebrow && (
+                <span className="digital-eyebrow">
+                  {section.eyebrow}
+                </span>
+              )}
+
               <h2>{section.heading}</h2>
+
+              {section.description && (
+                <p>{section.description}</p>
+              )}
             </div>
 
-            <Link href="/digital/products">View all →</Link>
-          </div>
-
-          <div className="digital-product-grid">
-            {section.products.map((product) => (
-              <Link
-                href={`/digital/${product.slug}`}
-                className="digital-product-card"
-                key={product.id}
-              >
-                <div className="digital-product-image">
-                  {product.cover_image_url ? (
-                    <img
-                      src={product.cover_image_url}
-                      alt={product.title}
-                    />
-                  ) : (
-                    <div className="digital-image-placeholder">
-                      DIGITAL
-                    </div>
-                  )}
-                </div>
-
-                <div className="digital-product-info">
-                  <h3>{product.title}</h3>
-                  <p>{product.subtitle || product.summary}</p>
-                  <strong>
-                    {product.product_type === "external"
-                      ? "Visit seller"
-                      : `${product.currency} ${Number(product.price).toFixed(2)}`}
-                  </strong>
-                </div>
+            {section.button_text && section.button_url && (
+              <Link href={section.button_url}>
+                {section.button_text} →
               </Link>
-            ))}
+            )}
           </div>
+
+          {section.products.length > 0 && (
+            <div className="digital-product-grid">
+              {section.products.map((product) => (
+                <Link
+                  href={`/digital/${product.slug}`}
+                  className="digital-product-card"
+                  key={product.id}
+                >
+                  <div className="digital-product-image">
+                    {product.cover_image_url ? (
+                      <img
+                        src={product.cover_image_url}
+                        alt={product.title}
+                      />
+                    ) : (
+                      <div className="digital-image-placeholder">
+                        DIGITAL
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="digital-product-info">
+                    <h3>{product.title}</h3>
+                    <p>{product.subtitle || product.summary}</p>
+
+                    <strong>
+                      {product.product_type === "external"
+                        ? "Visit seller"
+                        : `${product.currency} ${Number(
+                            product.price
+                          ).toFixed(2)}`}
+                    </strong>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
       ))}
     </main>
