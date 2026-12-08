@@ -3924,6 +3924,57 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 
+/* ONIONFRYS — FORCE PHYSICAL STORE FOOTERS TO DISPLAY */
+
+.catalog-page,
+.product-page {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100vh;
+}
+
+.catalog-page > .catalog-footer,
+.product-page > .catalog-footer {
+  display: flex !important;
+  position: relative !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  min-height: 85px;
+  margin-top: auto !important;
+  padding: 27px 5% !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #20251f !important;
+  border-top: 1px solid #343a30 !important;
+  color: #ffffff !important;
+  z-index: 5;
+}
+
+.catalog-page > .catalog-footer nav,
+.product-page > .catalog-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.catalog-page > .catalog-footer a,
+.product-page > .catalog-footer a {
+  color: #ffffff !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .catalog-page > .catalog-footer,
+  .product-page > .catalog-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 
 
 
