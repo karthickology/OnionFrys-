@@ -14,7 +14,9 @@ function validateProduct(body) {
   }
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-    return { error: "Use a valid URL slug with lowercase letters, numbers and hyphens." };
+    return {
+      error: "Use a valid URL slug with lowercase letters, numbers and hyphens.",
+    };
   }
 
   if (!["digital", "external"].includes(productType)) {
@@ -58,6 +60,18 @@ function validateProduct(body) {
     return { error: "Enter a valid comparison price." };
   }
 
+  const gallery = Array.isArray(body.gallery) ? body.gallery : [];
+
+  if (
+    gallery.some(
+      (image) =>
+        typeof image !== "string" &&
+        (!image || typeof image.url !== "string")
+    )
+  ) {
+    return { error: "One or more gallery images are invalid." };
+  }
+
   return {
     data: {
       title,
@@ -66,6 +80,8 @@ function validateProduct(body) {
       subtitle: body.subtitle || null,
       summary: body.summary || null,
       description: body.description || null,
+      cover_image_url: body.cover_image_url || null,
+      gallery,
       price,
       compare_at_price: comparePrice,
       currency: body.currency || "AED",
