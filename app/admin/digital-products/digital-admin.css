@@ -427,3 +427,304 @@
     width: 100%;
   }
 }
+
+
+
+
+
+/* ========================================
+   DIGITAL PRODUCT FORM - PROFESSIONAL LAYOUT
+======================================== */
+
+.digital-product-form {
+  width: 100%;
+  display: grid;
+  gap: 22px;
+}
+
+.digital-product-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  align-items: start;
+  gap: 22px;
+}
+
+.digital-product-form-main,
+.digital-product-form-sidebar {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.digital-form-section {
+  min-width: 0;
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+}
+
+.digital-form-section-heading {
+  margin-bottom: 24px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #eee;
+}
+
+.digital-form-section-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.digital-form-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: #f1f1f1;
+  color: #555;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.digital-form-section-heading h2 {
+  margin: 0;
+  color: #171717;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.digital-form-section-heading p {
+  margin: 9px 0 0 38px;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.digital-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.digital-form-fields label,
+.digital-form-side-card > label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #333;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.digital-form-fields input,
+.digital-form-fields textarea,
+.digital-form-fields select,
+.digital-form-side-card input,
+.digital-form-side-card textarea,
+.digital-form-side-card select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #dedede;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #171717;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.digital-form-fields input,
+.digital-form-fields select,
+.digital-form-side-card input,
+.digital-form-side-card select {
+  min-height: 44px;
+}
+
+.digital-form-fields textarea,
+.digital-form-side-card textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.digital-form-fields input:focus,
+.digital-form-fields textarea:focus,
+.digital-form-fields select:focus,
+.digital-form-side-card input:focus,
+.digital-form-side-card select:focus {
+  border-color: #777;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.045);
+}
+
+.digital-form-fields label small,
+.digital-form-side-card label small {
+  color: #929292;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.digital-field-full {
+  grid-column: 1 / -1;
+}
+
+.digital-required {
+  color: #c0392b;
+}
+
+.digital-pricing-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.digital-form-single-column {
+  grid-template-columns: 1fr;
+}
+
+.digital-form-side-card {
+  padding: 22px;
+}
+
+.digital-form-side-card .digital-form-section-heading {
+  margin-bottom: 20px;
+}
+
+.digital-form-side-card .digital-form-section-heading p {
+  margin-left: 0;
+}
+
+.digital-form-side-card > label {
+  margin-top: 5px;
+}
+
+.digital-form-side-card .digital-form-fields {
+  gap: 18px;
+}
+
+.digital-form-sidebar-note {
+  padding: 19px;
+  border: 1px solid #e8e8e8;
+  border-radius: 9px;
+  background: #fafafa;
+}
+
+.digital-form-sidebar-note strong {
+  color: #333;
+  font-size: 12px;
+}
+
+.digital-form-sidebar-note p {
+  margin: 8px 0 0;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Form feedback and footer */
+
+.digital-form-message {
+  margin: 0;
+  padding: 13px 16px;
+  border: 1px solid #e8e8e8;
+  border-radius: 7px;
+  background: #fafafa;
+  color: #333;
+  font-size: 13px;
+}
+
+.digital-product-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px;
+  border: 1px solid #e8e8e8;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.digital-product-form-footer p {
+  margin: 0;
+  color: #888;
+  font-size: 12px;
+}
+
+.digital-product-form-footer button {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.digital-product-form-footer button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1050px) {
+  .digital-product-form-layout {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 16px;
+  }
+
+  .digital-form-section {
+    padding: 21px;
+  }
+}
+
+@media (max-width: 760px) {
+  .digital-product-form-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .digital-product-form-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .digital-form-sidebar-note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .digital-form-section {
+    padding: 18px;
+  }
+
+  .digital-form-fields,
+  .digital-pricing-fields,
+  .digital-product-form-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .digital-field-full,
+  .digital-form-sidebar-note {
+    grid-column: auto;
+  }
+
+  .digital-form-section-heading {
+    margin-bottom: 19px;
+  }
+
+  .digital-form-section-heading h2 {
+    font-size: 15px;
+  }
+
+  .digital-product-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .digital-product-form-footer button {
+    width: 100%;
+  }
+}
+
