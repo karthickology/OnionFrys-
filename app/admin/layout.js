@@ -21,6 +21,11 @@ const navigation = [
         href: "/admin/digital-products",
         icon: "◈",
       },
+      {
+        label: "Digital Homepage",
+        href: "/admin/digital-homepage",
+        icon: "⌂",
+      },
     ],
   },
   {
@@ -111,3 +116,4 @@ export default function AdminLayout({ children }) {
     </div>
   );
 }
+
