@@ -87,6 +87,8 @@ export default async function HomePage() {
 
           <Link href="/products">Products</Link>
 
+          <Link href="/digital">Digital</Link>
+
           <details className="reference-category-menu">
             <summary>
               Categories <span>⌄</span>
@@ -107,6 +109,7 @@ export default async function HomePage() {
           </details>
 
           <Link href="/#about">About</Link>
+
           <Link href="/account/wishlist">
             Wishlist <span>♡</span>
           </Link>
@@ -140,6 +143,7 @@ export default async function HomePage() {
           <div className="reference-mobile-dropdown">
             <Link href="/">Home</Link>
             <Link href="/products">Products</Link>
+            <Link href="/digital">Digital Products</Link>
 
             {categories.map((category) => (
               <Link
