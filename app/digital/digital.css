@@ -1,4 +1,8 @@
 
+/* =========================================
+   DIGITAL STOREFRONT — GLOBAL
+========================================= */
+
 .digital-store {
   background: #fff;
   color: #171717;
@@ -14,6 +18,10 @@
   padding-top: 64px;
   padding-bottom: 64px;
 }
+
+/* =========================================
+   HERO
+========================================= */
 
 .digital-hero {
   background: #f3f1eb;
@@ -45,6 +53,10 @@
   margin-bottom: 30px;
 }
 
+/* =========================================
+   BUTTONS
+========================================= */
+
 .digital-button {
   display: inline-flex;
   align-items: center;
@@ -55,12 +67,17 @@
   border-radius: 5px;
   text-decoration: none;
   font-weight: 600;
-  transition: opacity 0.2s ease;
+  border: 1px solid #171717;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .digital-button:hover {
-  opacity: 0.8;
+  background: #383838;
 }
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
 
 .digital-section-heading {
   display: flex;
@@ -82,6 +99,19 @@
   text-decoration: none;
   font-size: 14px;
 }
+
+.digital-back-link {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.digital-back-link:hover {
+  color: #8b9b48;
+}
+
+/* =========================================
+   COLLECTIONS
+========================================= */
 
 .digital-collection-grid {
   display: grid;
@@ -122,6 +152,10 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* =========================================
+   PRODUCT CARDS
+========================================= */
 
 .digital-product-grid {
   display: grid;
@@ -184,6 +218,10 @@
   font-size: 14px;
 }
 
+/* =========================================
+   PRODUCT LISTING PAGE
+========================================= */
+
 .digital-page-title {
   font-size: clamp(38px, 5vw, 58px);
   letter-spacing: -2px;
@@ -225,61 +263,266 @@
   font-weight: 600;
 }
 
+/* =========================================
+   DIGITAL PRODUCT DETAIL — MAIN LAYOUT
+========================================= */
+
+.digital-product-page {
+  overflow: hidden;
+}
+
 .digital-detail-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 64px;
   margin-top: 32px;
   align-items: start;
 }
 
+/* =========================================
+   PRODUCT IMAGE GALLERY
+========================================= */
+
 .digital-detail-gallery {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  align-items: start;
 }
 
 .digital-detail-image {
-  aspect-ratio: 4 / 5;
+  position: relative;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 5px;
   background: #f2f1ed;
 }
+
+.digital-detail-image-main {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 4.2;
+}
+
+.digital-detail-image img {
+  transition: transform 0.5s ease;
+}
+
+.digital-detail-image:hover img {
+  transform: scale(1.025);
+}
+
+.digital-image-index {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 8px 11px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.digital-detail-placeholder {
+  min-height: 450px;
+  border-radius: 5px;
+}
+
+/* =========================================
+   PRODUCT INFORMATION
+========================================= */
 
 .digital-detail-content {
   position: sticky;
   top: 30px;
+  min-width: 0;
+}
+
+.digital-product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.digital-product-meta .digital-eyebrow {
+  margin: 0;
+}
+
+.digital-product-type {
+  padding: 7px 10px;
+  background: #f3f1eb;
+  color: #777;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
 }
 
 .digital-detail-content h1 {
-  font-size: clamp(32px, 4vw, 48px);
-  letter-spacing: -1.5px;
-  line-height: 1.1;
-  margin: 0 0 14px;
+  font-size: clamp(36px, 4vw, 58px);
+  letter-spacing: -2px;
+  line-height: 1.05;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
 }
 
-.digital-detail-content h2 {
-  font-size: 18px;
-  font-weight: 500;
+.digital-detail-content h2.digital-detail-subtitle {
+  font-size: 19px;
+  font-weight: 400;
   color: #777;
+  line-height: 1.5;
+  margin: 0 0 18px;
 }
 
-.digital-detail-content > p {
+.digital-detail-content > p,
+.digital-detail-summary {
   color: #666;
-  line-height: 1.7;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.digital-detail-summary {
+  margin: 0 0 26px;
+}
+
+/* =========================================
+   PRICE AND PURCHASE PANEL
+========================================= */
+
+.digital-detail-purchase {
+  border-top: 1px solid #e8e6df;
+  border-bottom: 1px solid #e8e6df;
+  padding: 22px 0;
+  margin-top: 28px;
 }
 
 .digital-detail-price {
   display: flex;
   gap: 12px;
   align-items: center;
-  margin: 24px 0;
-  font-size: 22px;
+  margin: 0 0 22px;
+  font-size: 25px;
+}
+
+.digital-detail-price strong {
+  font-weight: 700;
 }
 
 .digital-detail-price del {
   color: #999;
   font-size: 15px;
+  font-weight: 400;
 }
+
+.digital-detail-actions {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.digital-detail-actions > * {
+  min-width: 0;
+}
+
+.digital-detail-actions .digital-button,
+.digital-detail-actions .digital-add-to-cart-button {
+  flex: 1;
+}
+
+.digital-add-to-cart-button {
+  min-height: 50px;
+  padding: 14px 22px;
+  border: 1px solid #171717;
+  border-radius: 4px;
+  background: #171717;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.digital-add-to-cart-button:hover {
+  background: #383838;
+}
+
+.digital-add-to-cart-button:focus-visible,
+.wishlist-button:focus-visible,
+.digital-button:focus-visible {
+  outline: 2px solid #8b9b48;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   WISHLIST BUTTON
+========================================= */
+
+.wishlist-button-area {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wishlist-button {
+  min-height: 50px;
+  padding: 13px 18px;
+  border: 1px solid #dedbd3;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.wishlist-button:hover {
+  border-color: #171717;
+  background: #f8f7f3;
+}
+
+.wishlist-button.is-saved {
+  border-color: #8b9b48;
+  color: #687837;
+  background: #f7f8f1;
+}
+
+.wishlist-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.wishlist-button-message {
+  margin: 0;
+  color: #a04436;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.digital-licence {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: #777;
+  margin: 18px 0 0;
+}
+
+.digital-licence span {
+  color: #aaa;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+/* =========================================
+   PRODUCT FEATURES AND REQUIREMENTS
+========================================= */
 
 .digital-purchase-notice {
   background: #f5f4f0;
@@ -288,60 +531,114 @@
   font-size: 13px;
 }
 
-.digital-licence {
-  font-size: 13px;
-  color: #777;
-  margin-top: 16px;
-}
-
 .digital-detail-block {
-  border-top: 1px solid #e8e8e8;
-  margin-top: 30px;
-  padding-top: 20px;
+  border-top: 1px solid #e8e6df;
+  margin-top: 28px;
+  padding-top: 22px;
 }
 
 .digital-detail-block h3 {
-  font-size: 16px;
+  font-size: 15px;
+  margin: 0 0 16px;
+  font-weight: 700;
 }
 
 .digital-detail-block ul {
-  padding-left: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
   color: #666;
-  line-height: 1.9;
+  line-height: 1.6;
+  font-size: 14px;
 }
 
+.digital-detail-block li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.digital-list-check {
+  flex: 0 0 18px;
+  color: #8b9b48;
+  font-weight: 700;
+}
+
+/* =========================================
+   PRODUCT DESCRIPTION
+========================================= */
+
 .digital-description {
-  max-width: 850px;
-  margin-top: 65px;
-  border-top: 1px solid #e8e8e8;
-  padding-top: 30px;
+  max-width: 100%;
+  margin-top: 90px;
+  border-top: 1px solid #e8e6df;
+  padding-top: 38px;
+}
+
+.digital-description-heading {
+  margin-bottom: 24px;
+}
+
+.digital-description-heading .digital-eyebrow {
+  margin-bottom: 12px;
 }
 
 .digital-description h2 {
-  font-size: 26px;
-  letter-spacing: -0.5px;
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -1px;
+  line-height: 1.15;
+  margin: 0;
 }
 
 .digital-description > p {
+  max-width: 800px;
   white-space: pre-line;
   color: #666;
-  line-height: 1.8;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+/* =========================================
+   FAQ
+========================================= */
+
+.digital-faq-section {
+  max-width: 900px;
+}
+
+.digital-faq-list {
+  border-top: 1px solid #e8e6df;
 }
 
 .digital-faq {
-  border-bottom: 1px solid #e8e8e8;
-  padding: 16px 0;
+  border-bottom: 1px solid #e8e6df;
+  padding: 20px 0;
 }
 
 .digital-faq summary {
   cursor: pointer;
   font-weight: 600;
+  font-size: 15px;
+  line-height: 1.5;
+  list-style-position: outside;
+}
+
+.digital-faq summary::marker {
+  color: #8b9b48;
 }
 
 .digital-faq p {
   color: #666;
-  line-height: 1.6;
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 14px 0 0;
 }
+
+/* =========================================
+   DIGITAL DOWNLOADS
+========================================= */
 
 .digital-download-list {
   display: grid;
@@ -374,115 +671,9 @@
   font-size: 13px;
 }
 
-@media (max-width: 900px) {
-  .digital-collection-grid,
-  .digital-product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .digital-detail-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .digital-detail-content {
-    position: static;
-  }
-}
-
-@media (max-width: 560px) {
-  .digital-section {
-    padding-top: 42px;
-    padding-bottom: 42px;
-  }
-
-  .digital-hero {
-    padding: 75px 0;
-  }
-
-  .digital-hero h1 {
-    letter-spacing: -1.5px;
-  }
-
-  .digital-collection-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .digital-collection-card {
-    padding: 18px;
-    min-height: 155px;
-  }
-
-  .digital-product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
-  }
-
-  .digital-section-heading {
-    align-items: start;
-  }
-
-  .digital-section-heading a {
-    font-size: 12px;
-  }
-
-  .digital-detail-content h1 {
-    font-size: 34px;
-  }
-
-  .digital-download-item {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-
-
-
-
-.digital-download-list {
-  display: grid;
-  gap: 14px;
-  margin-top: 30px;
-}
-
-.digital-download-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 24px;
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
-}
-
-.digital-download-item h3 {
-  margin: 0 0 8px;
-}
-
-.digital-download-item p {
-  color: #777;
-  font-size: 13px;
-  margin: 5px 0;
-}
-
-.digital-download-status {
-  color: #777;
-  font-size: 13px;
-}
-
-@media (max-width: 560px) {
-  .digital-download-item {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-
-
-
-/* Shared digital storefront navigation */
+/* =========================================
+   SHARED DIGITAL STOREFRONT NAVIGATION
+========================================= */
 
 .digital-site-header {
   min-height: 76px;
@@ -547,31 +738,9 @@
   font-size: 12px;
 }
 
-@media (max-width: 760px) {
-  .digital-site-header {
-    padding: 18px 5%;
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .digital-site-header nav,
-  .digital-site-footer nav {
-    gap: 14px;
-  }
-
-  .digital-site-header nav a,
-  .digital-site-footer nav a {
-    font-size: 12px;
-  }
-
-  .digital-site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-
-
+/* =========================================
+   BREADCRUMB
+========================================= */
 
 .digital-breadcrumb {
   display: flex;
@@ -597,5 +766,153 @@
   font-weight: 600;
 }
 
+/* =========================================
+   TABLET
+========================================= */
 
+@media (max-width: 900px) {
+  .digital-collection-grid,
+  .digital-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
+  .digital-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .digital-detail-content {
+    position: static;
+  }
+
+  .digital-detail-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .digital-detail-image-main {
+    aspect-ratio: 16 / 11;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 760px) {
+  .digital-site-header {
+    padding: 18px 5%;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .digital-site-header nav,
+  .digital-site-footer nav {
+    gap: 14px;
+  }
+
+  .digital-site-header nav a,
+  .digital-site-footer nav a {
+    font-size: 12px;
+  }
+
+  .digital-site-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .digital-section {
+    padding-top: 42px;
+    padding-bottom: 42px;
+  }
+
+  .digital-hero {
+    padding: 75px 0;
+  }
+
+  .digital-hero h1 {
+    letter-spacing: -1.5px;
+  }
+
+  .digital-collection-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .digital-collection-card {
+    padding: 18px;
+    min-height: 155px;
+  }
+
+  .digital-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .digital-section-heading {
+    align-items: flex-start;
+  }
+
+  .digital-section-heading a {
+    font-size: 12px;
+  }
+
+  .digital-detail-grid {
+    gap: 28px;
+    margin-top: 24px;
+  }
+
+  .digital-detail-gallery {
+    gap: 9px;
+  }
+
+  .digital-detail-image {
+    border-radius: 4px;
+  }
+
+  .digital-detail-image-main {
+    aspect-ratio: 4 / 4.2;
+  }
+
+  .digital-detail-content h1 {
+    font-size: 36px;
+    letter-spacing: -1.5px;
+  }
+
+  .digital-detail-content h2.digital-detail-subtitle {
+    font-size: 17px;
+  }
+
+  .digital-detail-summary {
+    font-size: 14px;
+  }
+
+  .digital-detail-actions {
+    flex-direction: column;
+  }
+
+  .digital-detail-actions .digital-button,
+  .digital-detail-actions .digital-add-to-cart-button,
+  .digital-detail-actions .wishlist-button {
+    width: 100%;
+  }
+
+  .wishlist-button-area {
+    width: 100%;
+  }
+
+  .digital-description {
+    margin-top: 58px;
+    padding-top: 28px;
+  }
+
+  .digital-description h2 {
+    font-size: 27px;
+  }
+
+  .digital-download-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
