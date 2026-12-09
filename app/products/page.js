@@ -3,7 +3,40 @@ import Link from "next/link";
 import ProductCatalog from "@/components/product-catalog";
 import { getCatalogue } from "@/lib/catalog";
 
+const BASE_URL = "https://onionfrys.store";
+
 export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Shop Unique Products",
+  description:
+    "Explore the OnionFrys collection. Discover useful things, unusual finds and products you didn't know you needed.",
+
+  alternates: {
+    canonical: "/products",
+  },
+
+  openGraph: {
+    title: "Shop Unique Products | OnionFrys",
+    description:
+      "Discover useful things, unusual finds and interesting products at OnionFrys.",
+    url: `${BASE_URL}/products`,
+    siteName: "OnionFrys",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary",
+    title: "Shop Unique Products | OnionFrys",
+    description:
+      "Discover useful things, unusual finds and interesting products at OnionFrys.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default async function ProductsPage({ searchParams }) {
   const params = await searchParams;
