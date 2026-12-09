@@ -1,5 +1,6 @@
 
 import { getCatalogue } from "@/lib/catalog";
+import { createDigitalServerClient } from "@/lib/digital/supabase";
 
 const BASE_URL = "https://onionfrys.store";
 
@@ -20,26 +21,62 @@ export default async function sitemap() {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    {
+      url: `${BASE_URL}/digital/products`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
   ];
 
+  let productPages = [];
+  let digitalProductPages = [];
+
+  // Physical products
   try {
     const { products } = await getCatalogue();
 
-    const productPages = (products || [])
+    productPages = (products || [])
       .filter((product) => product.slug)
       .map((product) => ({
         url: `${BASE_URL}/products/${product.slug}`,
-        lastModified: product.updated_at
-          ? new Date(product.updated_at)
-          : undefined,
+        ...(product.updated_at
+          ? { lastModified: new Date(product.updated_at) }
+          : {}),
         changeFrequency: "weekly",
         priority: 0.8,
       }));
-
-    return [...staticPages, ...productPages];
   } catch (error) {
-    console.error("Sitemap generation failed:", error);
-
-    return staticPages;
+    console.error("Physical product sitemap generation failed:", error);
   }
+
+  // Digital products
+  try {
+    const supabase = await createDigitalServerClient();
+
+    const { data: products, error } = await supabase
+      .from("digital_products")
+      .select("slug, updated_at")
+      .eq("status", "published");
+
+    if (error) throw error;
+
+    digitalProductPages = (products || [])
+      .filter((product) => product.slug)
+      .map((product) => ({
+        url: `${BASE_URL}/digital/${product.slug}`,
+        ...(product.updated_at
+          ? { lastModified: new Date(product.updated_at) }
+          : {}),
+        changeFrequency: "weekly",
+        priority: 0.7,
+      }));
+  } catch (error) {
+    console.error("Digital product sitemap generation failed:", error);
+  }
+
+  return [
+    ...staticPages,
+    ...productPages,
+    ...digitalProductPages,
+  ];
 }
