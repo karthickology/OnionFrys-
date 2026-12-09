@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createDigitalServerClient } from "@/lib/digital/supabase";
 import DigitalAddToCartButton from "@/components/digital-add-to-cart-button";
+import WishlistButton from "@/components/wishlist-button";
+import { ProductViewTracker } from "@/components/product-view-tracker";
 
 export default async function DigitalProductPage({ params }) {
   const { slug } = await params;
-
   const supabase = await createDigitalServerClient();
 
   const { data: product, error } = await supabase
@@ -22,9 +23,7 @@ export default async function DigitalProductPage({ params }) {
     .eq("status", "published")
     .maybeSingle();
 
-  if (error || !product) {
-    notFound();
-  }
+  if (error || !product) notFound();
 
   const gallery = Array.isArray(product.gallery)
     ? product.gallery
@@ -32,7 +31,10 @@ export default async function DigitalProductPage({ params }) {
 
   const images = [
     ...(product.cover_image_url
-      ? [{ url: product.cover_image_url, alt: product.title }]
+      ? [{
+          url: product.cover_image_url,
+          alt: product.title,
+        }]
       : []),
     ...gallery
       .map((item) => ({
@@ -48,28 +50,40 @@ export default async function DigitalProductPage({ params }) {
   const isExternal = product.product_type === "external";
 
   return (
-    <main className="digital-container digital-section">
+    <main className="digital-container digital-section digital-product-page">
+      <ProductViewTracker product={product} />
+
       <nav className="digital-breadcrumb" aria-label="Breadcrumb">
         <Link href="/digital">Digital Home</Link>
         <span>/</span>
         <Link href="/digital/products">Digital Products</Link>
-        <span>/</span>
         <span aria-current="page">{product.title}</span>
       </nav>
 
       <Link href="/digital/products" className="digital-back-link">
-        ← Back to digital products
+        ← All digital products
       </Link>
 
-      <div className="digital-detail-grid">
+      <section className="digital-detail-grid">
         <div className="digital-detail-gallery">
-          {images.length ? (
+          {images.length > 0 ? (
             images.map((image, index) => (
               <div
-                className="digital-detail-image"
+                className={`digital-detail-image ${
+                  index === 0 ? "digital-detail-image-main" : ""
+                }`}
                 key={`${image.url}-${index}`}
               >
-                <img src={image.url} alt={image.alt} />
+                <img
+                  src={image.url}
+                  alt={image.alt}
+                  loading={index === 0 ? "eager" : "lazy"}
+                />
+                {index === 0 && (
+                  <span className="digital-image-index">
+                    01 / {String(images.length).padStart(2, "0")}
+                  </span>
+                )}
               </div>
             ))
           ) : (
@@ -80,64 +94,85 @@ export default async function DigitalProductPage({ params }) {
         </div>
 
         <div className="digital-detail-content">
-          <span className="digital-eyebrow">
-            {product.digital_collections?.name || "DIGITAL PRODUCT"}
-          </span>
+          <div className="digital-product-meta">
+            <span className="digital-eyebrow">
+              {product.digital_collections?.name || "DIGITAL COLLECTION"}
+            </span>
+            <span className="digital-product-type">
+              {isExternal ? "CURATED FIND" : "DIGITAL DOWNLOAD"}
+            </span>
+          </div>
 
           <h1>{product.title}</h1>
 
-          {product.subtitle && <h2>{product.subtitle}</h2>}
-
-          {product.summary && <p>{product.summary}</p>}
-
-          {!isExternal && (
-            <div className="digital-detail-price">
-              {product.compare_at_price &&
-                Number(product.compare_at_price) > Number(product.price) && (
-                  <del>
-                    {product.currency}{" "}
-                    {Number(product.compare_at_price).toFixed(2)}
-                  </del>
-                )}
-
-              <strong>
-                {product.currency} {Number(product.price).toFixed(2)}
-              </strong>
-            </div>
+          {product.subtitle && (
+            <h2 className="digital-detail-subtitle">
+              {product.subtitle}
+            </h2>
           )}
 
-          {isExternal ? (
-            <Link
-              href={`/api/digital/outbound/${product.slug}`}
-              className="digital-button"
-            >
-              Visit seller →
-            </Link>
-          ) : (
-            <DigitalAddToCartButton
-              product={{
-                id: product.id,
-                title: product.title,
-                slug: product.slug,
-                price: product.price,
-                currency: product.currency,
-                cover_image_url: product.cover_image_url,
-              }}
-            />
-          )}
-
-          {product.licence && (
-            <p className="digital-licence">
-              Licence: {product.licence}
+          {product.summary && (
+            <p className="digital-detail-summary">
+              {product.summary}
             </p>
           )}
 
+          <div className="digital-detail-purchase">
+            {!isExternal && (
+              <div className="digital-detail-price">
+                {product.compare_at_price &&
+                  Number(product.compare_at_price) > Number(product.price) && (
+                    <del>
+                      {product.currency}{" "}
+                      {Number(product.compare_at_price).toFixed(2)}
+                    </del>
+                  )}
+
+                <strong>
+                  {product.currency} {Number(product.price).toFixed(2)}
+                </strong>
+              </div>
+            )}
+
+            <div className="digital-detail-actions">
+              {isExternal ? (
+                <Link
+                  href={`/api/digital/outbound/${product.slug}`}
+                  className="digital-button"
+                >
+                  Visit seller →
+                </Link>
+              ) : (
+                <DigitalAddToCartButton
+                  product={{
+                    id: product.id,
+                    title: product.title,
+                    slug: product.slug,
+                    price: product.price,
+                    currency: product.currency,
+                    cover_image_url: product.cover_image_url,
+                  }}
+                />
+              )}
+
+              <WishlistButton productId={product.id} />
+            </div>
+
+            {product.licence && (
+              <p className="digital-licence">
+                <span>Licence</span>
+                {product.licence}
+              </p>
+            )}
+          </div>
+
           {product.features?.length > 0 && (
             <section className="digital-detail-block">
-              <h3>What you get</h3>
+              <h3>What's included</h3>
               <ul>
                 {product.features.map((feature, index) => (
                   <li key={index}>
+                    <span className="digital-list-check">✓</span>
                     {typeof feature === "string"
                       ? feature
                       : feature?.title || feature?.name}
@@ -153,6 +188,7 @@ export default async function DigitalProductPage({ params }) {
               <ul>
                 {product.requirements.map((item, index) => (
                   <li key={index}>
+                    <span className="digital-list-check">↗</span>
                     {typeof item === "string" ? item : item?.title}
                   </li>
                 ))}
@@ -160,30 +196,37 @@ export default async function DigitalProductPage({ params }) {
             </section>
           )}
         </div>
-      </div>
+      </section>
 
       {product.description && (
         <section className="digital-description">
-          <h2>About this product</h2>
+          <div className="digital-description-heading">
+            <span className="digital-eyebrow">THE DETAILS</span>
+            <h2>Made for your next idea.</h2>
+          </div>
           <p>{product.description}</p>
         </section>
       )}
 
       {product.faqs?.length > 0 && (
-        <section className="digital-description">
-          <h2>Frequently asked questions</h2>
+        <section className="digital-description digital-faq-section">
+          <div className="digital-description-heading">
+            <span className="digital-eyebrow">GOOD TO KNOW</span>
+            <h2>Frequently asked questions</h2>
+          </div>
 
-          {product.faqs.map((faq, index) => (
-            <details className="digital-faq" key={index}>
-              <summary>
-                {typeof faq === "string" ? faq : faq.question}
-              </summary>
-
-              <p>
-                {typeof faq === "string" ? "" : faq.answer}
-              </p>
-            </details>
-          ))}
+          <div className="digital-faq-list">
+            {product.faqs.map((faq, index) => (
+              <details className="digital-faq" key={index}>
+                <summary>
+                  {typeof faq === "string" ? faq : faq.question}
+                </summary>
+                {typeof faq !== "string" && faq.answer && (
+                  <p>{faq.answer}</p>
+                )}
+              </details>
+            ))}
+          </div>
         </section>
       )}
     </main>
