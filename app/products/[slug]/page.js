@@ -17,6 +17,55 @@ import { ProductViewTracker } from "@/components/product-view-tracker";
 import { ExperimentDescription } from "@/components/experiment-description";
 import "./product-detail.css";
 
+// SEO: Dynamic metadata for every product
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+
+  if (!product) {
+    return {
+      title: "Product Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const description = product.description
+    ? product.description.replace(/<[^>]*>/g, "").slice(0, 160)
+    : `Discover ${product.name} at OnionFrys. Explore product details and pricing.`;
+
+  return {
+    title: product.name,
+    description,
+
+    alternates: {
+      canonical: `/products/${slug}`,
+    },
+
+    openGraph: {
+      title: `${product.name} | OnionFrys`,
+      description,
+      url: `https://onionfrys.store/products/${slug}`,
+      type: "website",
+      images: product.image?.url
+        ? [
+            {
+              url: product.image.url,
+              alt: product.image.alt || product.name,
+            },
+          ]
+        : undefined,
+    },
+
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
 export const dynamic = "force-dynamic";
 
 export default async function ProductDetailPage({ params }) {
