@@ -37,7 +37,9 @@ export async function toggleWishlist(productId) {
       .eq("id", existing.id)
       .eq("user_id", user.id);
 
-    if (error) return { success: false, error: error.message };
+    if (error) {
+      return { success: false, error: error.message };
+    }
 
     return { success: true, saved: false };
   }
@@ -49,7 +51,9 @@ export async function toggleWishlist(productId) {
       product_id: productId,
     });
 
-  if (error) return { success: false, error: error.message };
+  if (error) {
+    return { success: false, error: error.message };
+  }
 
   return { success: true, saved: true };
 }
