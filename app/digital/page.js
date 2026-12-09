@@ -2,7 +2,40 @@
 import Link from "next/link";
 import { createDigitalServerClient } from "@/lib/digital/supabase";
 
+const BASE_URL = "https://onionfrys.store";
+
 export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Digital Products & Creative Resources",
+  description:
+    "Explore digital resources, creative assets and useful products at OnionFrys. Discover tools and downloads designed to make everyday work easier.",
+
+  alternates: {
+    canonical: "/digital",
+  },
+
+  openGraph: {
+    title: "Digital Products & Creative Resources | OnionFrys",
+    description:
+      "Discover useful digital resources, creative assets and products at OnionFrys.",
+    url: `${BASE_URL}/digital`,
+    siteName: "OnionFrys",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary",
+    title: "Digital Products & Creative Resources | OnionFrys",
+    description:
+      "Explore useful digital resources and creative products at OnionFrys.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 const SECTION_KEYS = [
   "made_for_your_space",
