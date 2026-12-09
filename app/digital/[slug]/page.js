@@ -6,8 +6,9 @@ import DigitalAddToCartButton from "@/components/digital-add-to-cart-button";
 import WishlistButton from "@/components/wishlist-button";
 import { ProductViewTracker } from "@/components/product-view-tracker";
 
-export default async function DigitalProductPage({ params }) {
-  const { slug } = await params;
+const BASE_URL = "https://onionfrys.store";
+
+async function getDigitalProduct(slug) {
   const supabase = await createDigitalServerClient();
 
   const { data: product, error } = await supabase
@@ -23,7 +24,86 @@ export default async function DigitalProductPage({ params }) {
     .eq("status", "published")
     .maybeSingle();
 
-  if (error || !product) notFound();
+  if (error || !product) return null;
+
+  return product;
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const product = await getDigitalProduct(slug);
+
+  if (!product) {
+    return {
+      title: "Digital Product Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const rawDescription =
+    product.summary ||
+    product.subtitle ||
+    product.description ||
+    `Discover ${product.title} at OnionFrys.`;
+
+  const description = String(rawDescription)
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+
+  const canonicalUrl = `${BASE_URL}/digital/${slug}`;
+
+  return {
+    title: product.title,
+    description,
+
+    alternates: {
+      canonical: `/digital/${slug}`,
+    },
+
+    openGraph: {
+      title: `${product.title} | OnionFrys`,
+      description,
+      url: canonicalUrl,
+      siteName: "OnionFrys",
+      type: "website",
+      images: product.cover_image_url
+        ? [
+            {
+              url: product.cover_image_url,
+              alt: product.title,
+            },
+          ]
+        : undefined,
+    },
+
+    twitter: {
+      card: product.cover_image_url
+        ? "summary_large_image"
+        : "summary",
+      title: `${product.title} | OnionFrys`,
+      description,
+      images: product.cover_image_url
+        ? [product.cover_image_url]
+        : undefined,
+    },
+
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
+export default async function DigitalProductPage({ params }) {
+  const { slug } = await params;
+  const product = await getDigitalProduct(slug);
+
+  if (!product) notFound();
 
   const gallery = Array.isArray(product.gallery)
     ? product.gallery
