@@ -9,7 +9,40 @@ import { CartLink } from "@/components/cart-controls";
 import "./homepage.css";
 import "./homepage-reference.css";
 
+const BASE_URL = "https://onionfrys.store";
+
 export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Discover Something Different",
+  description:
+    "Discover unique products, useful finds and creative digital resources at OnionFrys. Find your next thing.",
+
+  alternates: {
+    canonical: "/",
+  },
+
+  openGraph: {
+    title: "OnionFrys | Discover Something Different",
+    description:
+      "Explore unique products, useful finds and digital resources at OnionFrys.",
+    url: BASE_URL,
+    siteName: "OnionFrys",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary",
+    title: "OnionFrys | Discover Something Different",
+    description:
+      "Explore unique products, useful finds and digital resources at OnionFrys.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 function OnionLogo() {
   return (
