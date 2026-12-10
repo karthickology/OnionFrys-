@@ -31,12 +31,15 @@ export default async function sitemap() {
   let productPages = [];
   let digitalProductPages = [];
 
-  // Physical products
+  // Published physical products
   try {
     const { products } = await getCatalogue();
 
     productPages = (products || [])
-      .filter((product) => product.slug)
+      .filter(
+        (product) =>
+          product.slug && product.status === "published"
+      )
       .map((product) => ({
         url: `${BASE_URL}/products/${product.slug}`,
         ...(product.updated_at
@@ -46,10 +49,10 @@ export default async function sitemap() {
         priority: 0.8,
       }));
   } catch (error) {
-    console.error("Physical product sitemap generation failed:", error);
+    console.error("Physical product sitemap error:", error);
   }
 
-  // Digital products
+  // Published digital products
   try {
     const supabase = await createDigitalServerClient();
 
@@ -71,7 +74,7 @@ export default async function sitemap() {
         priority: 0.7,
       }));
   } catch (error) {
-    console.error("Digital product sitemap generation failed:", error);
+    console.error("Digital product sitemap error:", error);
   }
 
   return [
