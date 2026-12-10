@@ -44,6 +44,7 @@ export async function generateMetadata({ params }) {
   }
 
   const rawDescription =
+    product.seo_description ||
     product.summary ||
     product.subtitle ||
     product.description ||
@@ -55,10 +56,11 @@ export async function generateMetadata({ params }) {
     .trim()
     .slice(0, 160);
 
+  const seoTitle = product.seo_title || product.title;
   const canonicalUrl = `${BASE_URL}/digital/${slug}`;
 
   return {
-    title: product.title,
+    title: seoTitle,
     description,
 
     alternates: {
@@ -66,7 +68,7 @@ export async function generateMetadata({ params }) {
     },
 
     openGraph: {
-      title: `${product.title} | OnionFrys`,
+      title: `${seoTitle} | OnionFrys`,
       description,
       url: canonicalUrl,
       siteName: "OnionFrys",
@@ -75,7 +77,7 @@ export async function generateMetadata({ params }) {
         ? [
             {
               url: product.cover_image_url,
-              alt: product.title,
+              alt: product.cover_image_alt || product.title,
             },
           ]
         : undefined,
@@ -85,7 +87,7 @@ export async function generateMetadata({ params }) {
       card: product.cover_image_url
         ? "summary_large_image"
         : "summary",
-      title: `${product.title} | OnionFrys`,
+      title: `${seoTitle} | OnionFrys`,
       description,
       images: product.cover_image_url
         ? [product.cover_image_url]
@@ -111,10 +113,12 @@ export default async function DigitalProductPage({ params }) {
 
   const images = [
     ...(product.cover_image_url
-      ? [{
-          url: product.cover_image_url,
-          alt: product.title,
-        }]
+      ? [
+          {
+            url: product.cover_image_url,
+            alt: product.cover_image_alt || product.title,
+          },
+        ]
       : []),
     ...gallery
       .map((item) => ({
@@ -122,7 +126,7 @@ export default async function DigitalProductPage({ params }) {
         alt:
           typeof item === "string"
             ? product.title
-            : item?.alt || product.title,
+            : item?.alt_text || item?.alt || product.title,
       }))
       .filter((item) => item.url),
   ];
