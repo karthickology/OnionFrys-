@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,6 +12,7 @@ export default function AdminProductForm() {
   const [message, setMessage] = useState("");
   const [images, setImages] = useState([]);
   const [previews, setPreviews] = useState([]);
+  const [imageAltTexts, setImageAltTexts] = useState([]);
 
   useEffect(() => {
     const urls = images.map((file) => URL.createObjectURL(file));
@@ -36,11 +36,25 @@ export default function AdminProductForm() {
     }
 
     setImages((current) => [...current, ...valid]);
+    setImageAltTexts((current) => [
+      ...current,
+      ...valid.map(() => ""),
+    ]);
+
     event.target.value = "";
   }
 
   function removeImage(index) {
     setImages((current) => current.filter((_, i) => i !== index));
+    setImageAltTexts((current) =>
+      current.filter((_, i) => i !== index)
+    );
+  }
+
+  function updateImageAlt(index, value) {
+    setImageAltTexts((current) =>
+      current.map((alt, i) => (i === index ? value : alt))
+    );
   }
 
   async function handleSubmit(event) {
@@ -59,7 +73,6 @@ export default function AdminProductForm() {
     }
 
     try {
-      // Upload selected images first.
       for (const file of images) {
         const safeName = file.name
           .toLowerCase()
@@ -83,6 +96,8 @@ export default function AdminProductForm() {
         name: form.elements.namedItem("name").value,
         slug: form.elements.namedItem("slug").value,
         description: form.elements.namedItem("description").value,
+        seo_title: form.elements.namedItem("seo_title").value,
+        seo_description: form.elements.namedItem("seo_description").value,
         price: form.elements.namedItem("price").value,
         compare_at_price: form.elements.namedItem("compare_at_price").value,
         currency: form.elements.namedItem("currency").value,
@@ -90,6 +105,7 @@ export default function AdminProductForm() {
         is_featured: form.elements.namedItem("is_featured").checked,
         stock_quantity: form.elements.namedItem("stock_quantity").value,
         image_paths: uploadedPaths,
+        image_alt_texts: imageAltTexts,
       });
 
       if (!result.success) {
@@ -113,7 +129,9 @@ export default function AdminProductForm() {
           .remove(uploadedPaths);
       }
 
-      setMessage(error.message || "Unable to create product. Please try again.");
+      setMessage(
+        error.message || "Unable to create product. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -133,12 +151,20 @@ export default function AdminProductForm() {
         <div className="admin-product-form-fields">
           <label className="admin-product-field">
             <span>Product name <b>*</b></span>
-            <input name="name" placeholder="e.g. Everyday Essential Tee" required />
+            <input
+              name="name"
+              placeholder="e.g. Everyday Essential Tee"
+              required
+            />
           </label>
 
           <label className="admin-product-field">
             <span>Product slug <b>*</b></span>
-            <input name="slug" placeholder="everyday-essential-tee" required />
+            <input
+              name="slug"
+              placeholder="everyday-essential-tee"
+              required
+            />
             <small>Used in the product page URL.</small>
           </label>
 
@@ -158,8 +184,47 @@ export default function AdminProductForm() {
         <div className="admin-product-form-section-heading">
           <span className="admin-product-section-number">02</span>
           <div>
+            <h2>SEO settings</h2>
+            <p>Control how this product can appear in search results.</p>
+          </div>
+        </div>
+
+        <div className="admin-product-form-fields">
+          <label className="admin-product-field admin-product-field-full">
+            <span>SEO title</span>
+            <input
+              name="seo_title"
+              maxLength={70}
+              placeholder="Everyday Essential Tee | OnionFrys"
+            />
+            <small>
+              Recommended: around 50–60 characters. Leave blank to use the
+              product name.
+            </small>
+          </label>
+
+          <label className="admin-product-field admin-product-field-full">
+            <span>Meta description</span>
+            <textarea
+              name="seo_description"
+              rows={3}
+              maxLength={160}
+              placeholder="Write a clear summary of this product for search results."
+            />
+            <small>
+              Recommended: around 150–160 characters. Leave blank to use the
+              product description.
+            </small>
+          </label>
+        </div>
+      </section>
+
+      <section className="admin-product-form-section">
+        <div className="admin-product-form-section-heading">
+          <span className="admin-product-section-number">03</span>
+          <div>
             <h2>Product images</h2>
-            <p>Upload one or more product images.</p>
+            <p>Upload images and describe each image for accessibility and SEO.</p>
           </div>
         </div>
 
@@ -177,9 +242,17 @@ export default function AdminProductForm() {
 
           {previews.length > 0 && (
             <div className="admin-product-field-full">
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ display: "grid", gap: 16 }}>
                 {previews.map((src, index) => (
-                  <div key={`${src}-${index}`} style={{ width: 110 }}>
+                  <div
+                    key={`${src}-${index}`}
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 14,
+                      flexWrap: "wrap",
+                    }}
+                  >
                     <img
                       src={src}
                       alt={`Product preview ${index + 1}`}
@@ -190,14 +263,32 @@ export default function AdminProductForm() {
                         borderRadius: 8,
                       }}
                     />
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={() => removeImage(index)}
-                      style={{ marginTop: 6 }}
-                    >
-                      Remove
-                    </button>
+
+                    <div style={{ flex: 1, minWidth: 200 }}>
+                      <label className="admin-product-field">
+                        <span>Image {index + 1} alt text</span>
+                        <input
+                          value={imageAltTexts[index] || ""}
+                          onChange={(event) =>
+                            updateImageAlt(index, event.target.value)
+                          }
+                          placeholder="Describe what this image shows"
+                          maxLength={250}
+                        />
+                        <small>
+                          Describe the image naturally. Avoid keyword stuffing.
+                        </small>
+                      </label>
+
+                      <button
+                        type="button"
+                        className="button"
+                        onClick={() => removeImage(index)}
+                        style={{ marginTop: 6 }}
+                      >
+                        Remove image
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -208,7 +299,7 @@ export default function AdminProductForm() {
 
       <section className="admin-product-form-section">
         <div className="admin-product-form-section-heading">
-          <span className="admin-product-section-number">03</span>
+          <span className="admin-product-section-number">04</span>
           <div>
             <h2>Pricing</h2>
             <p>Set your selling price and optional original price.</p>
@@ -218,12 +309,25 @@ export default function AdminProductForm() {
         <div className="admin-product-form-fields">
           <label className="admin-product-field">
             <span>Selling price <b>*</b></span>
-            <input name="price" type="number" min="0.01" step="0.01" placeholder="24.00" required />
+            <input
+              name="price"
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="24.00"
+              required
+            />
           </label>
 
           <label className="admin-product-field">
             <span>Compare-at price</span>
-            <input name="compare_at_price" type="number" min="0.01" step="0.01" placeholder="29.00" />
+            <input
+              name="compare_at_price"
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="29.00"
+            />
             <small>Optional. Must be higher than the selling price.</small>
           </label>
 
@@ -239,7 +343,7 @@ export default function AdminProductForm() {
 
       <section className="admin-product-form-section">
         <div className="admin-product-form-section-heading">
-          <span className="admin-product-section-number">04</span>
+          <span className="admin-product-section-number">05</span>
           <div>
             <h2>Inventory</h2>
             <p>Set the starting stock quantity for this product.</p>
@@ -264,7 +368,7 @@ export default function AdminProductForm() {
 
       <section className="admin-product-form-section">
         <div className="admin-product-form-section-heading">
-          <span className="admin-product-section-number">05</span>
+          <span className="admin-product-section-number">06</span>
           <div>
             <h2>Publishing</h2>
             <p>Choose whether this product is visible on your storefront.</p>
