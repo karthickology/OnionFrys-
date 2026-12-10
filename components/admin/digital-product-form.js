@@ -39,36 +39,50 @@ function textToFaqs(value) {
     .filter((faq) => faq.question && faq.answer);
 }
 
+function normalizeGalleryItem(item) {
+  if (typeof item === "string") {
+    return { url: item, alt_text: "" };
+  }
+
+  return {
+    url: item?.url || "",
+    alt_text: item?.alt_text || item?.alt || "",
+  };
+}
+
 const imageBoxStyle = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "14px",
-  marginTop: "12px",
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
+  gap: "16px",
+  marginTop: "14px",
 };
 
 const imageCardStyle = {
-  width: "150px",
+  minWidth: 0,
   display: "flex",
   flexDirection: "column",
-  gap: "8px",
+  gap: "10px",
+  padding: "12px",
+  border: "1px solid #e5e7eb",
+  borderRadius: "12px",
+  background: "#fff",
 };
 
 const previewStyle = {
-  width: "150px",
-  height: "125px",
+  width: "100%",
+  height: "150px",
   objectFit: "cover",
-  border: "1px solid #e5e5e5",
   borderRadius: "8px",
   background: "#f7f7f7",
 };
 
 const removeButtonStyle = {
-  padding: "7px 10px",
+  padding: "8px 10px",
   border: "1px solid #e2dada",
-  borderRadius: "6px",
+  borderRadius: "7px",
   background: "#fff",
   color: "#a33",
-  fontSize: "11px",
+  fontSize: "12px",
   cursor: "pointer",
 };
 
@@ -83,6 +97,8 @@ export default function DigitalProductForm({ product = null }) {
     subtitle: product?.subtitle || "",
     summary: product?.summary || "",
     description: product?.description || "",
+    seo_title: product?.seo_title || "",
+    seo_description: product?.seo_description || "",
     price: product?.price ?? "",
     compare_at_price: product?.compare_at_price ?? "",
     currency: product?.currency || "AED",
@@ -100,8 +116,14 @@ export default function DigitalProductForm({ product = null }) {
     product?.cover_image_url || ""
   );
 
+  const [coverImageAlt, setCoverImageAlt] = useState(
+    product?.cover_image_alt || ""
+  );
+
   const [galleryImages, setGalleryImages] = useState(
-    Array.isArray(product?.gallery) ? product.gallery : []
+    Array.isArray(product?.gallery)
+      ? product.gallery.map(normalizeGalleryItem)
+      : []
   );
 
   const [slugManuallyChanged, setSlugManuallyChanged] = useState(editing);
@@ -110,10 +132,7 @@ export default function DigitalProductForm({ product = null }) {
   const [message, setMessage] = useState("");
 
   function updateField(name, value) {
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setForm((previous) => ({ ...previous, [name]: value }));
   }
 
   function handleTitleChange(value) {
@@ -138,7 +157,7 @@ export default function DigitalProductForm({ product = null }) {
     setMessage("");
 
     try {
-      const uploadedUrls = [];
+      const uploadedImages = [];
 
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) {
@@ -168,15 +187,19 @@ export default function DigitalProductForm({ product = null }) {
           .from("product-images")
           .getPublicUrl(filePath);
 
-        uploadedUrls.push(data.publicUrl);
+        uploadedImages.push({
+          url: data.publicUrl,
+          alt_text: "",
+        });
       }
 
       if (type === "cover") {
-        setCoverImage(uploadedUrls[0]);
+        setCoverImage(uploadedImages[0]?.url || "");
+        setCoverImageAlt("");
       } else {
         setGalleryImages((previous) => [
           ...previous,
-          ...uploadedUrls,
+          ...uploadedImages,
         ]);
       }
 
@@ -186,6 +209,16 @@ export default function DigitalProductForm({ product = null }) {
     } finally {
       setUploadingImages(false);
     }
+  }
+
+  function updateGalleryAlt(index, value) {
+    setGalleryImages((previous) =>
+      previous.map((image, imageIndex) =>
+        imageIndex === index
+          ? { ...image, alt_text: value }
+          : image
+      )
+    );
   }
 
   function removeGalleryImage(index) {
@@ -218,15 +251,14 @@ export default function DigitalProductForm({ product = null }) {
         .filter(Boolean),
       faqs: textToFaqs(form.faqs),
       cover_image_url: coverImage || null,
-      gallery: galleryImages,
+      cover_image_alt: coverImageAlt,
+      gallery: galleryImages.filter((image) => image.url),
     };
 
     try {
       const response = await fetch("/api/admin/digital-products", {
         method: editing ? "PATCH" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -347,6 +379,49 @@ export default function DigitalProductForm({ product = null }) {
             <div className="digital-form-section-heading">
               <div>
                 <span className="digital-form-step">02</span>
+                <h2>SEO settings</h2>
+              </div>
+              <p>Control how this product can appear in search results.</p>
+            </div>
+
+            <div className="digital-form-fields">
+              <label className="digital-field-full">
+                SEO title
+                <input
+                  maxLength={70}
+                  value={form.seo_title}
+                  onChange={(event) =>
+                    updateField("seo_title", event.target.value)
+                  }
+                  placeholder={`${form.title || "Product title"} | OnionFrys`}
+                />
+                <small>
+                  {form.seo_title.length}/70 characters. Leave blank to use the product title.
+                </small>
+              </label>
+
+              <label className="digital-field-full">
+                Meta description
+                <textarea
+                  rows={4}
+                  maxLength={160}
+                  value={form.seo_description}
+                  onChange={(event) =>
+                    updateField("seo_description", event.target.value)
+                  }
+                  placeholder="Write a clear summary for search results."
+                />
+                <small>
+                  {form.seo_description.length}/160 characters. Leave blank to use the product summary.
+                </small>
+              </label>
+            </div>
+          </section>
+
+          <section className="digital-form-section">
+            <div className="digital-form-section-heading">
+              <div>
+                <span className="digital-form-step">03</span>
                 <h2>Pricing</h2>
               </div>
               <p>Set the selling price and licence information.</p>
@@ -413,13 +488,13 @@ export default function DigitalProductForm({ product = null }) {
           <section className="digital-form-section">
             <div className="digital-form-section-heading">
               <div>
-                <span className="digital-form-step">03</span>
+                <span className="digital-form-step">04</span>
                 <h2>Product images</h2>
               </div>
-              <p>Upload the main image and additional product gallery images.</p>
+              <p>Upload images and provide meaningful alt text for each one.</p>
             </div>
 
-            <div style={{ display: "grid", gap: "24px" }}>
+            <div style={{ display: "grid", gap: "26px" }}>
               <div>
                 <label>
                   Cover image
@@ -436,17 +511,34 @@ export default function DigitalProductForm({ product = null }) {
                 </label>
 
                 {coverImage && (
-                  <div style={{ ...imageBoxStyle, marginTop: "12px" }}>
+                  <div style={{ ...imageBoxStyle, gridTemplateColumns: "minmax(0, 240px)" }}>
                     <div style={imageCardStyle}>
                       <img
                         src={coverImage}
-                        alt="Product cover preview"
+                        alt={coverImageAlt || form.title || "Product cover preview"}
                         style={previewStyle}
                       />
+
+                      <label>
+                        Cover image alt text
+                        <input
+                          value={coverImageAlt}
+                          onChange={(event) =>
+                            setCoverImageAlt(event.target.value)
+                          }
+                          maxLength={250}
+                          placeholder="Describe the cover image"
+                        />
+                        <small>Describe what is shown in the cover image.</small>
+                      </label>
+
                       <button
                         type="button"
                         style={removeButtonStyle}
-                        onClick={() => setCoverImage("")}
+                        onClick={() => {
+                          setCoverImage("");
+                          setCoverImageAlt("");
+                        }}
                       >
                         Remove cover
                       </button>
@@ -473,30 +565,41 @@ export default function DigitalProductForm({ product = null }) {
 
                 {galleryImages.length > 0 && (
                   <div style={imageBoxStyle}>
-                    {galleryImages.map((image, index) => {
-                      const imageUrl =
-                        typeof image === "string" ? image : image.url;
+                    {galleryImages.map((image, index) => (
+                      <div
+                        key={`${image.url}-${index}`}
+                        style={imageCardStyle}
+                      >
+                        <img
+                          src={image.url}
+                          alt={
+                            image.alt_text ||
+                            `${form.title || "Product"} gallery image ${index + 1}`
+                          }
+                          style={previewStyle}
+                        />
 
-                      return (
-                        <div
-                          key={`${imageUrl}-${index}`}
-                          style={imageCardStyle}
-                        >
-                          <img
-                            src={imageUrl}
-                            alt={`Product gallery image ${index + 1}`}
-                            style={previewStyle}
+                        <label>
+                          Image {index + 1} alt text
+                          <input
+                            value={image.alt_text || ""}
+                            onChange={(event) =>
+                              updateGalleryAlt(index, event.target.value)
+                            }
+                            maxLength={250}
+                            placeholder="Describe this image"
                           />
-                          <button
-                            type="button"
-                            style={removeButtonStyle}
-                            onClick={() => removeGalleryImage(index)}
-                          >
-                            Remove image
-                          </button>
-                        </div>
-                      );
-                    })}
+                        </label>
+
+                        <button
+                          type="button"
+                          style={removeButtonStyle}
+                          onClick={() => removeGalleryImage(index)}
+                        >
+                          Remove image
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -512,7 +615,7 @@ export default function DigitalProductForm({ product = null }) {
           <section className="digital-form-section">
             <div className="digital-form-section-heading">
               <div>
-                <span className="digital-form-step">04</span>
+                <span className="digital-form-step">05</span>
                 <h2>Product content</h2>
               </div>
               <p>Tell customers what is included and what they need.</p>
@@ -558,8 +661,7 @@ export default function DigitalProductForm({ product = null }) {
                   }
                 />
                 <small>
-                  For each FAQ, put the question on the first line and answer
-                  below it. Separate FAQs with --- on its own line.
+                  For each FAQ, put the question on the first line and answer below it. Separate FAQs with --- on its own line.
                 </small>
               </label>
             </div>
@@ -570,7 +672,7 @@ export default function DigitalProductForm({ product = null }) {
           <section className="digital-form-section digital-form-side-card">
             <div className="digital-form-section-heading">
               <div>
-                <span className="digital-form-step">05</span>
+                <span className="digital-form-step">06</span>
                 <h2>Publishing</h2>
               </div>
             </div>
@@ -595,7 +697,7 @@ export default function DigitalProductForm({ product = null }) {
             <section className="digital-form-section digital-form-side-card">
               <div className="digital-form-section-heading">
                 <div>
-                  <span className="digital-form-step">06</span>
+                  <span className="digital-form-step">07</span>
                   <h2>Seller details</h2>
                 </div>
                 <p>Connect the product to its external seller.</p>
@@ -644,8 +746,7 @@ export default function DigitalProductForm({ product = null }) {
           <div className="digital-form-sidebar-note">
             <strong>Before publishing</strong>
             <p>
-              Review the product title, description, pricing and status before
-              making it available to customers.
+              Review the product title, description, SEO settings, pricing and status before making it available to customers.
             </p>
           </div>
         </aside>
