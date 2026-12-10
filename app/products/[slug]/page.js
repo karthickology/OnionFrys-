@@ -17,7 +17,6 @@ import { ProductViewTracker } from "@/components/product-view-tracker";
 import { ExperimentDescription } from "@/components/experiment-description";
 import "./product-detail.css";
 
-// SEO: Dynamic metadata for every product
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
@@ -25,19 +24,25 @@ export async function generateMetadata({ params }) {
   if (!product) {
     return {
       title: "Product Not Found",
-      robots: {
-        index: false,
-        follow: false,
-      },
+      robots: { index: false, follow: false },
     };
   }
 
-  const description = product.description
-    ? product.description.replace(/<[^>]*>/g, "").slice(0, 160)
-    : `Discover ${product.name} at OnionFrys. Explore product details and pricing.`;
+  const rawDescription =
+    product.seo_description ||
+    product.description ||
+    `Discover ${product.name} at OnionFrys. Explore product details and pricing.`;
+
+  const description = String(rawDescription)
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+
+  const seoTitle = product.seo_title || product.name;
 
   return {
-    title: product.name,
+    title: seoTitle,
     description,
 
     alternates: {
@@ -45,7 +50,7 @@ export async function generateMetadata({ params }) {
     },
 
     openGraph: {
-      title: `${product.name} | OnionFrys`,
+      title: `${seoTitle} | OnionFrys`,
       description,
       url: `https://onionfrys.store/products/${slug}`,
       type: "website",
@@ -57,6 +62,13 @@ export async function generateMetadata({ params }) {
             },
           ]
         : undefined,
+    },
+
+    twitter: {
+      card: product.image?.url ? "summary_large_image" : "summary",
+      title: `${seoTitle} | OnionFrys`,
+      description,
+      images: product.image?.url ? [product.image.url] : undefined,
     },
 
     robots: {
@@ -156,8 +168,7 @@ export default async function ProductDetailPage({ params }) {
 
           <div className="product-detail-info">
             <div className="catalog-eyebrow">
-              {product.categoryNames.join(" / ") ||
-                "ONIONFRYS COLLECTION"}
+              {product.categoryNames.join(" / ") || "ONIONFRYS COLLECTION"}
             </div>
 
             {product.is_featured && (
@@ -169,17 +180,12 @@ export default async function ProductDetailPage({ params }) {
             <h1>{product.name}</h1>
 
             <div className="product-detail-price">
-              <strong>
-                {formatPrice(product.price, product.currency)}
-              </strong>
+              <strong>{formatPrice(product.price, product.currency)}</strong>
 
               {hasDiscount && (
                 <>
                   <del>
-                    {formatPrice(
-                      product.compare_at_price,
-                      product.currency
-                    )}
+                    {formatPrice(product.compare_at_price, product.currency)}
                   </del>
                   <span className="product-savings">
                     Save {formatPrice(savings, product.currency)}
@@ -220,9 +226,7 @@ export default async function ProductDetailPage({ params }) {
               </div>
 
               {product.sku && (
-                <span className="product-sku">
-                  SKU: {product.sku}
-                </span>
+                <span className="product-sku">SKU: {product.sku}</span>
               )}
             </div>
 
@@ -258,19 +262,14 @@ export default async function ProductDetailPage({ params }) {
         {relatedProducts.length > 0 && (
           <section className="related-products-section">
             <div className="related-products-heading">
-              <span className="catalog-eyebrow">
-                YOU MIGHT ALSO LIKE
-              </span>
+              <span className="catalog-eyebrow">YOU MIGHT ALSO LIKE</span>
               <h2>Related products.</h2>
               <p>More things worth exploring.</p>
             </div>
 
             <div className="product-grid">
               {relatedProducts.map((relatedProduct) => (
-                <article
-                  className="product-card"
-                  key={relatedProduct.id}
-                >
+                <article className="product-card" key={relatedProduct.id}>
                   <Link
                     className="product-image-wrap"
                     href={`/products/${relatedProduct.slug}`}
@@ -279,8 +278,7 @@ export default async function ProductDetailPage({ params }) {
                       <img
                         src={relatedProduct.image.url}
                         alt={
-                          relatedProduct.image.alt ||
-                          relatedProduct.name
+                          relatedProduct.image.alt || relatedProduct.name
                         }
                       />
                     ) : (
@@ -291,16 +289,13 @@ export default async function ProductDetailPage({ params }) {
                     )}
 
                     {relatedProduct.is_featured && (
-                      <span className="product-featured">
-                        Featured
-                      </span>
+                      <span className="product-featured">Featured</span>
                     )}
                   </Link>
 
                   <div className="product-card-body">
                     <div className="product-card-category">
-                      {relatedProduct.categoryNames.join(" · ") ||
-                        "OnionFrys"}
+                      {relatedProduct.categoryNames.join(" · ") || "OnionFrys"}
                     </div>
 
                     <Link
