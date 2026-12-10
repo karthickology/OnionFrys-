@@ -2,9 +2,24 @@
 import { NextResponse } from "next/server";
 import { requireDigitalAdmin } from "@/lib/digital/admin";
 
+function isValidUrl(value) {
+  if (!value) return false;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function cleanText(value, maxLength = 5000) {
+  return String(value ?? "").trim().slice(0, maxLength);
+}
+
 function validateProduct(body) {
-  const title = String(body.title || "").trim();
-  const slug = String(body.slug || "").trim().toLowerCase();
+  const title = cleanText(body.title, 200);
+  const slug = cleanText(body.slug, 200).toLowerCase();
   const productType = body.product_type;
   const status = body.status || "draft";
   const price = Number(body.price);
@@ -72,21 +87,47 @@ function validateProduct(body) {
     return { error: "One or more gallery images are invalid." };
   }
 
+  const normalizedGallery = gallery.map((image) => {
+    if (typeof image === "string") {
+      return { url: image, alt_text: "" };
+    }
+
+    return {
+      url: image.url,
+      alt_text: cleanText(image.alt_text || image.alt || "", 250),
+    };
+  });
+
+  const coverImageUrl = body.cover_image_url
+    ? cleanText(body.cover_image_url, 2000)
+    : null;
+
+  if (coverImageUrl && !isValidUrl(coverImageUrl)) {
+    return { error: "The cover image URL is invalid." };
+  }
+
+  if (normalizedGallery.some((image) => !isValidUrl(image.url))) {
+    return { error: "One or more gallery image URLs are invalid." };
+  }
+
   return {
     data: {
       title,
       slug,
       product_type: productType,
-      subtitle: body.subtitle || null,
-      summary: body.summary || null,
-      description: body.description || null,
-      cover_image_url: body.cover_image_url || null,
-      gallery,
+      subtitle: cleanText(body.subtitle, 300) || null,
+      summary: cleanText(body.summary, 2000) || null,
+      description: cleanText(body.description, 10000) || null,
+      seo_title: cleanText(body.seo_title, 70) || null,
+      seo_description: cleanText(body.seo_description, 160) || null,
+      cover_image_url: coverImageUrl,
+      cover_image_alt: cleanText(body.cover_image_alt, 250) || null,
+      gallery: normalizedGallery,
       price,
       compare_at_price: comparePrice,
-      currency: body.currency || "AED",
-      licence: body.licence || null,
-      seller_name: body.seller_name || null,
+      currency: cleanText(body.currency || "AED", 3).toUpperCase(),
+      licence: cleanText(body.licence, 500) || null,
+      seller_name: cleanText(body.seller_name, 200) || null,
       seller_url: body.seller_url || null,
       affiliate_url: body.affiliate_url || null,
       features: Array.isArray(body.features) ? body.features : [],
@@ -97,17 +138,6 @@ function validateProduct(body) {
       status,
     },
   };
-}
-
-function isValidUrl(value) {
-  if (!value) return false;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
-  }
 }
 
 export async function GET() {
