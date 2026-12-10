@@ -52,6 +52,7 @@ export default function AdminProductDescriptionForm({ product }) {
 
       if (result.success) {
         setSaved(true);
+        router.replace(`/admin/products/${result.product.slug}`);
         router.refresh();
       }
     } catch {
