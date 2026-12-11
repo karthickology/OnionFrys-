@@ -3231,4 +3231,392 @@
 
 
 
+/* =========================================
+   ONIONFRYS — CONVERSION-LED HOMEPAGE CARDS
+   Homepage only
+========================================= */
+
+.of-editorial-home {
+  --of-dtc-ink: #171914;
+  --of-dtc-muted: #73786e;
+  --of-dtc-accent: #a4d52b;
+  --of-dtc-line: #e8eae3;
+  --of-dtc-surface: #ffffff;
+}
+
+/* Product grids */
+
+.of-editorial-home .of-dtc-grid,
+.of-editorial-home .of-editorial-explore-grid,
+.of-editorial-home .of-editorial-best-row,
+.of-editorial-home .of-editorial-new-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+/* Product card */
+
+.of-editorial-home .of-dtc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--of-dtc-line);
+  border-radius: 13px;
+  background: var(--of-dtc-surface);
+  box-shadow: 0 3px 12px rgba(23, 25, 20, 0.035);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.of-editorial-home .of-dtc-card:hover {
+  transform: translateY(-5px);
+  border-color: #d6dfc7;
+  box-shadow: 0 13px 30px rgba(23, 25, 20, 0.09);
+}
+
+/* Image */
+
+.of-editorial-home .of-dtc-image-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #f4f5f0;
+}
+
+.of-editorial-home .of-dtc-image-wrap > .of-editorial-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.of-editorial-home .of-dtc-image-wrap > .of-editorial-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.45s ease;
+}
+
+.of-editorial-home .of-dtc-card:hover
+.of-dtc-image-wrap > .of-editorial-image img {
+  transform: scale(1.045);
+}
+
+/* Wishlist */
+
+.of-editorial-home .of-dtc-image-wrap .of-editorial-wishlist {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+}
+
+.of-editorial-home .of-dtc-image-wrap .wishlist-button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(23, 25, 20, 0.08);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+/* Product labels */
+
+.of-editorial-home .of-dtc-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--of-dtc-accent);
+  color: #17200e;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.7px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.of-editorial-home .of-dtc-image-wrap > .of-dtc-badge {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  z-index: 2;
+}
+
+.of-editorial-home .of-dtc-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+  margin-bottom: 10px;
+}
+
+.of-editorial-home .of-dtc-number,
+.of-editorial-home .of-dtc-category {
+  color: var(--of-dtc-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+/* Product information */
+
+.of-editorial-home .of-dtc-information {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 17px;
+}
+
+.of-editorial-home .of-dtc-information h3,
+.of-editorial-home .of-dtc-name {
+  margin: 0;
+  color: var(--of-dtc-ink);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.35px;
+  line-height: 1.35;
+}
+
+.of-editorial-home .of-dtc-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.of-editorial-home .of-dtc-name a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--of-dtc-accent);
+  text-underline-offset: 3px;
+}
+
+.of-editorial-home .of-dtc-description {
+  display: -webkit-box;
+  min-height: 40px;
+  margin: 8px 0 12px;
+  overflow: hidden;
+  color: var(--of-dtc-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Ratings — shown only when actual rating data exists */
+
+.of-editorial-home .of-dtc-rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 13px;
+  color: #34382f;
+  font-size: 11px;
+}
+
+.of-editorial-home .of-dtc-rating > span {
+  color: #e9a52d;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.of-editorial-home .of-dtc-rating strong {
+  font-weight: 800;
+}
+
+.of-editorial-home .of-dtc-rating small {
+  color: #888d82;
+  font-size: 10px;
+}
+
+/* Price and purchase */
+
+.of-editorial-home .of-dtc-purchase {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.of-editorial-home .of-dtc-price {
+  color: var(--of-dtc-ink);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.6px;
+}
+
+.of-editorial-home .of-dtc-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--of-dtc-ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.of-editorial-home .of-dtc-add:hover {
+  background: #35452a;
+  transform: translateY(-1px);
+}
+
+.of-editorial-home .of-dtc-details {
+  display: block;
+  color: var(--of-dtc-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.of-editorial-home .of-dtc-details:hover {
+  color: var(--of-dtc-ink);
+}
+
+/* Featured product information */
+
+.of-editorial-home .of-editorial-featured-copy
+.of-dtc-information {
+  padding: 13px 0 0;
+  max-width: 520px;
+}
+
+.of-editorial-home .of-editorial-featured-copy
+.of-dtc-information .of-dtc-name {
+  font-size: clamp(28px, 3vw, 43px);
+  line-height: 1.08;
+}
+
+.of-editorial-home .of-editorial-featured-copy
+.of-dtc-description {
+  min-height: 0;
+  max-width: 440px;
+  font-size: 14px;
+}
+
+.of-editorial-home .of-editorial-featured-copy
+.of-dtc-price {
+  font-size: 25px;
+}
+
+.of-editorial-home .of-editorial-featured-copy
+.of-dtc-purchase {
+  max-width: 300px;
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+  .of-editorial-home .of-dtc-grid,
+  .of-editorial-home .of-editorial-explore-grid,
+  .of-editorial-home .of-editorial-best-row,
+  .of-editorial-home .of-editorial-new-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+  }
+}
+
+@media (max-width: 760px) {
+  .of-editorial-home .of-dtc-grid,
+  .of-editorial-home .of-editorial-explore-grid,
+  .of-editorial-home .of-editorial-best-row,
+  .of-editorial-home .of-editorial-new-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .of-editorial-home .of-dtc-information {
+    padding: 12px;
+  }
+
+  .of-editorial-home .of-dtc-information h3,
+  .of-editorial-home .of-dtc-name {
+    font-size: 13px;
+  }
+
+  .of-editorial-home .of-dtc-description {
+    min-height: 36px;
+    margin: 6px 0 9px;
+    font-size: 10px;
+  }
+
+  .of-editorial-home .of-dtc-price {
+    font-size: 16px;
+  }
+
+  .of-editorial-home .of-dtc-add {
+    min-height: 39px;
+    padding: 9px 7px;
+    font-size: 10px;
+  }
+
+  .of-editorial-home .of-dtc-details {
+    font-size: 9px;
+  }
+
+  .of-editorial-home .of-dtc-image-wrap > .of-dtc-image {
+    aspect-ratio: 1 / 1;
+  }
+
+  .of-editorial-home .of-dtc-image-wrap .of-editorial-wishlist {
+    top: 7px;
+    right: 7px;
+  }
+
+  .of-editorial-home .of-dtc-image-wrap .wishlist-button {
+    width: 31px;
+    height: 31px;
+  }
+
+  .of-editorial-home .of-dtc-image-wrap > .of-dtc-badge {
+    top: 8px;
+    left: 8px;
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  .of-editorial-home .of-editorial-featured-copy
+  .of-dtc-information .of-dtc-name {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 380px) {
+  .of-editorial-home .of-dtc-grid,
+  .of-editorial-home .of-editorial-explore-grid,
+  .of-editorial-home .of-editorial-best-row,
+  .of-editorial-home .of-editorial-new-grid {
+    gap: 10px;
+  }
+
+  .of-editorial-home .of-dtc-information {
+    padding: 10px;
+  }
+
+  .of-editorial-home .of-dtc-price {
+    font-size: 14px;
+  }
+}
+
+
+
 
