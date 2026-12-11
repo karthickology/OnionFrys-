@@ -3044,3 +3044,191 @@
 
 
 
+/* =========================================
+   ONIONFRYS — PRODUCT INFORMATION REFINEMENT
+========================================= */
+
+/* Featured product description */
+
+.of-editorial-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 18px 0 20px;
+  color: #686d62;
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+/* Product card descriptions */
+
+.of-editorial-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 8px 0 0;
+  color: #777970;
+  font-size: 12px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Product prices */
+
+.of-editorial-tile-price,
+.of-editorial-card-price {
+  color: #20251b;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.of-editorial-tile-price {
+  margin: 8px 0 0;
+}
+
+.of-editorial-card-price {
+  margin: 12px 0;
+}
+
+/* Explore product information */
+
+.of-editorial-tile-copy {
+  min-height: 125px;
+  align-items: start;
+}
+
+.of-editorial-tile-copy h3 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.of-editorial-tile-copy h3 a:hover,
+.of-editorial-best-copy h3 a:hover,
+.of-editorial-new-copy h3 a:hover {
+  color: #557c32;
+}
+
+/* Best product cards */
+
+.of-editorial-best-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 17px;
+}
+
+.of-editorial-best-copy h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.of-editorial-best-copy h3 a,
+.of-editorial-new-copy h3 a {
+  color: #191a17;
+  text-decoration: none;
+}
+
+.of-editorial-best-copy .of-editorial-add {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* New product cards */
+
+.of-editorial-new-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px;
+}
+
+.of-editorial-new-copy h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.of-editorial-new-copy .of-editorial-add {
+  width: 100%;
+}
+
+/* Buttons */
+
+.of-editorial-add {
+  min-height: 43px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 5px;
+  background: #20251b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.of-editorial-add:hover {
+  background: #4c672f;
+  transform: translateY(-1px);
+}
+
+/* Responsive adjustments */
+
+@media (max-width: 760px) {
+  .of-editorial-description {
+    margin: 13px 0 16px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .of-editorial-card-description {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .of-editorial-tile-copy h3,
+  .of-editorial-best-copy h3,
+  .of-editorial-new-copy h3 {
+    font-size: 14px;
+  }
+
+  .of-editorial-tile-price,
+  .of-editorial-card-price {
+    font-size: 13px;
+  }
+
+  .of-editorial-best-copy,
+  .of-editorial-new-copy {
+    padding: 13px;
+  }
+
+  .of-editorial-add {
+    min-height: 40px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .of-editorial-best-copy,
+  .of-editorial-new-copy {
+    padding: 10px;
+  }
+
+  .of-editorial-card-description {
+    font-size: 10px;
+  }
+}
+
+
+
+
+
