@@ -6,16 +6,6 @@ import { formatPrice } from "@/lib/format-price";
 import { AddToCartButton } from "@/components/cart-controls";
 import WishlistButton from "@/components/wishlist-button";
 
-function ProductDescription({ product, className = "" }) {
-  const description = product.description?.trim();
-
-  if (!description) return null;
-
-  return (
-    <p className={className}>{description}</p>
-  );
-}
-
 function ProductImage({ product, className = "" }) {
   return (
     <Link
@@ -46,20 +36,103 @@ function WishlistControl({ product, savedIds }) {
   );
 }
 
-function ProductActions({ product }) {
+function ProductBadge({ product, featured = false }) {
+  const badge = product.badge || (featured ? "Featured" : "");
+
+  if (!badge) return null;
+
   return (
-    <div className="of-editorial-actions">
-      <AddToCartButton
-        product={product}
-        className="of-editorial-add"
-      />
-      <Link
-        href={`/products/${product.slug}`}
-        className="of-editorial-learn"
-      >
-        View details →
-      </Link>
+    <span className="of-dtc-badge">{badge}</span>
+  );
+}
+
+function ProductInformation({ product, number }) {
+  const rating = Number(product.rating);
+  const reviewCount = Number(product.review_count);
+
+  const hasRating =
+    Number.isFinite(rating) &&
+    rating > 0 &&
+    rating <= 5;
+
+  const category =
+    product.category?.name ||
+    (typeof product.category === "string"
+      ? product.category
+      : "ONIONFRYS PICK");
+
+  return (
+    <div className="of-dtc-information">
+      <div className="of-dtc-topline">
+        {number ? (
+          <span className="of-dtc-number">{number}</span>
+        ) : (
+          <span className="of-dtc-category">{category}</span>
+        )}
+      </div>
+
+      <h3 className="of-dtc-name">
+        <Link href={`/products/${product.slug}`}>
+          {product.name}
+        </Link>
+      </h3>
+
+      {product.description ? (
+        <p className="of-dtc-description">
+          {product.description}
+        </p>
+      ) : null}
+
+      {hasRating && (
+        <div className="of-dtc-rating">
+          <span aria-label={`${rating} out of 5 stars`}>
+            {"★".repeat(Math.round(rating))}
+            {"☆".repeat(5 - Math.round(rating))}
+          </span>
+
+          <strong>{rating.toFixed(1)}</strong>
+
+          {reviewCount > 0 && (
+            <small>({reviewCount} reviews)</small>
+          )}
+        </div>
+      )}
+
+      <div className="of-dtc-purchase">
+        <strong className="of-dtc-price">
+          {formatPrice(product.price, product.currency)}
+        </strong>
+
+        <AddToCartButton
+          product={product}
+          className="of-editorial-add of-dtc-add"
+        />
+
+        <Link
+          href={`/products/${product.slug}`}
+          className="of-dtc-details"
+        >
+          View product details →
+        </Link>
+      </div>
     </div>
+  );
+}
+
+function ProductCard({ product, savedIds, number }) {
+  return (
+    <article className="of-dtc-card">
+      <div className="of-dtc-image-wrap">
+        <ProductImage product={product} />
+        <WishlistControl product={product} savedIds={savedIds} />
+        <ProductBadge product={product} />
+      </div>
+
+      <ProductInformation
+        product={product}
+        number={number}
+      />
+    </article>
   );
 }
 
@@ -71,23 +144,13 @@ function FeaturedFind({ product, savedIds }) {
       <div className="of-editorial-featured-image">
         <ProductImage product={product} />
         <WishlistControl product={product} savedIds={savedIds} />
+        <ProductBadge product={product} featured />
       </div>
 
       <div className="of-editorial-featured-copy">
         <span className="of-editorial-kicker">FEATURED FINDS</span>
 
-        <h2>{product.name}</h2>
-
-        <ProductDescription
-          product={product}
-          className="of-editorial-description"
-        />
-
-        <strong className="of-editorial-price">
-          {formatPrice(product.price, product.currency)}
-        </strong>
-
-        <ProductActions product={product} />
+        <ProductInformation product={product} />
       </div>
     </section>
   );
@@ -95,74 +158,20 @@ function FeaturedFind({ product, savedIds }) {
 
 function ExploreTile({ product, number, savedIds }) {
   return (
-    <article className="of-editorial-explore-tile">
-      <div className="of-editorial-explore-image">
-        <ProductImage product={product} />
-        <WishlistControl product={product} savedIds={savedIds} />
-      </div>
-
-      <div className="of-editorial-tile-copy">
-        <span>{number}</span>
-
-        <div>
-          <h3>
-            <Link href={`/products/${product.slug}`}>
-              {product.name}
-            </Link>
-          </h3>
-
-          <p className="of-editorial-tile-price">
-            {formatPrice(product.price, product.currency)}
-          </p>
-
-          <ProductDescription
-            product={product}
-            className="of-editorial-card-description"
-          />
-        </div>
-
-        <Link
-          href={`/products/${product.slug}`}
-          className="of-editorial-arrow"
-          aria-label={`Explore ${product.name}`}
-        >
-          ↗
-        </Link>
-      </div>
-    </article>
+    <ProductCard
+      product={product}
+      savedIds={savedIds}
+      number={number}
+    />
   );
 }
 
 function BestProductCard({ product, savedIds }) {
   return (
-    <article className="of-editorial-best-card">
-      <div className="of-editorial-best-image">
-        <ProductImage product={product} />
-        <WishlistControl product={product} savedIds={savedIds} />
-      </div>
-
-      <div className="of-editorial-best-copy">
-        <h3>
-          <Link href={`/products/${product.slug}`}>
-            {product.name}
-          </Link>
-        </h3>
-
-        <ProductDescription
-          product={product}
-          className="of-editorial-card-description"
-        />
-
-        <p className="of-editorial-card-price">
-          {formatPrice(product.price, product.currency)}
-        </p>
-
-        <AddToCartButton
-          product={product}
-          className="of-editorial-add"
-        />
-      </div>
-    </article>
+    <ProductCard
+      product={product}
+      savedIds={savedIds}
+    />
   );
 }
 
@@ -179,7 +188,6 @@ function SpaceFeature({ product }) {
         <p>
           Thoughtful finds that make your everyday spaces feel better.
         </p>
-
         <Link href={`/products/${product.slug}`}>
           Discover the collection →
         </Link>
@@ -204,41 +212,14 @@ function NewShowcase({ products, savedIds }) {
         <Link href="/products">Explore all products →</Link>
       </div>
 
-      <div className="of-editorial-new-grid">
+      <div className="of-dtc-grid">
         {products.map((product, index) => (
-          <article
-            className={`of-editorial-new-card of-editorial-new-card-${index + 1}`}
+          <ProductCard
             key={product.id}
-          >
-            <div className="of-editorial-new-image">
-              <ProductImage product={product} />
-              <WishlistControl product={product} savedIds={savedIds} />
-            </div>
-
-            <div className="of-editorial-new-copy">
-              <div>
-                <h3>
-                  <Link href={`/products/${product.slug}`}>
-                    {product.name}
-                  </Link>
-                </h3>
-
-                <ProductDescription
-                  product={product}
-                  className="of-editorial-card-description"
-                />
-
-                <p className="of-editorial-card-price">
-                  {formatPrice(product.price, product.currency)}
-                </p>
-              </div>
-
-              <AddToCartButton
-                product={product}
-                className="of-editorial-add"
-              />
-            </div>
-          </article>
+            product={product}
+            savedIds={savedIds}
+            number={`0${index + 1}`}
+          />
         ))}
       </div>
     </section>
@@ -252,14 +233,11 @@ function DetailsFeature({ product }) {
     <section className="of-editorial-details">
       <div className="of-editorial-details-copy">
         <span className="of-editorial-kicker">THE DETAILS MATTER</span>
-
         <h2>Good design lives in the little things.</h2>
-
         <p>
           The small details make the difference. Take a closer look
           at something worth keeping around.
         </p>
-
         <Link href={`/products/${product.slug}`}>
           Take a closer look →
         </Link>
@@ -297,8 +275,8 @@ export default async function HomeProducts({
     new_at_onionfrys: remaining.slice(-2),
     details_matter: [
       remaining[4] ||
-      remaining[remaining.length - 1] ||
-      defaultFeatured,
+        remaining[remaining.length - 1] ||
+        defaultFeatured,
     ],
   };
 
@@ -323,7 +301,9 @@ export default async function HomeProducts({
       ...new Set(selectedRows.map((row) => row.product_id)),
     ];
 
-    const existingIds = new Set(products.map((product) => product.id));
+    const existingIds = new Set(
+      products.map((product) => product.id)
+    );
 
     const missingIds = selectedIds.filter(
       (id) => !existingIds.has(id)
@@ -371,7 +351,10 @@ export default async function HomeProducts({
 
   return (
     <div className="of-editorial-home">
-      <FeaturedFind product={featured} savedIds={savedIds} />
+      <FeaturedFind
+        product={featured}
+        savedIds={savedIds}
+      />
 
       {exploreProducts.length > 0 && (
         <section className="of-editorial-explore">
@@ -384,7 +367,7 @@ export default async function HomeProducts({
             <Link href="/products">View all products →</Link>
           </div>
 
-          <div className="of-editorial-explore-grid">
+          <div className="of-dtc-grid">
             {exploreProducts.map((product, index) => (
               <ExploreTile
                 key={product.id}
@@ -410,7 +393,7 @@ export default async function HomeProducts({
             <Link href="/products">Shop everything →</Link>
           </div>
 
-          <div className="of-editorial-best-row">
+          <div className="of-dtc-grid">
             {bestProducts.map((product) => (
               <BestProductCard
                 key={product.id}
@@ -424,7 +407,10 @@ export default async function HomeProducts({
 
       <SpaceFeature product={spaceProduct} />
 
-      <NewShowcase products={newProducts} savedIds={savedIds} />
+      <NewShowcase
+        products={newProducts}
+        savedIds={savedIds}
+      />
 
       <DetailsFeature product={detailsProduct} />
     </div>
