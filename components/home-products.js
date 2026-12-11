@@ -6,6 +6,16 @@ import { formatPrice } from "@/lib/format-price";
 import { AddToCartButton } from "@/components/cart-controls";
 import WishlistButton from "@/components/wishlist-button";
 
+function ProductDescription({ product, className = "" }) {
+  const description = product.description?.trim();
+
+  if (!description) return null;
+
+  return (
+    <p className={className}>{description}</p>
+  );
+}
+
 function ProductImage({ product, className = "" }) {
   return (
     <Link
@@ -39,7 +49,10 @@ function WishlistControl({ product, savedIds }) {
 function ProductActions({ product }) {
   return (
     <div className="of-editorial-actions">
-      <AddToCartButton product={product} className="of-editorial-add" />
+      <AddToCartButton
+        product={product}
+        className="of-editorial-add"
+      />
       <Link
         href={`/products/${product.slug}`}
         className="of-editorial-learn"
@@ -62,14 +75,18 @@ function FeaturedFind({ product, savedIds }) {
 
       <div className="of-editorial-featured-copy">
         <span className="of-editorial-kicker">FEATURED FINDS</span>
+
         <h2>{product.name}</h2>
-        <p>
-          {product.description ||
-            "A thoughtful find for the things you do every day."}
-        </p>
+
+        <ProductDescription
+          product={product}
+          className="of-editorial-description"
+        />
+
         <strong className="of-editorial-price">
           {formatPrice(product.price, product.currency)}
         </strong>
+
         <ProductActions product={product} />
       </div>
     </section>
@@ -86,14 +103,24 @@ function ExploreTile({ product, number, savedIds }) {
 
       <div className="of-editorial-tile-copy">
         <span>{number}</span>
+
         <div>
           <h3>
             <Link href={`/products/${product.slug}`}>
               {product.name}
             </Link>
           </h3>
-          <p>{formatPrice(product.price, product.currency)}</p>
+
+          <p className="of-editorial-tile-price">
+            {formatPrice(product.price, product.currency)}
+          </p>
+
+          <ProductDescription
+            product={product}
+            className="of-editorial-card-description"
+          />
         </div>
+
         <Link
           href={`/products/${product.slug}`}
           className="of-editorial-arrow"
@@ -113,14 +140,27 @@ function BestProductCard({ product, savedIds }) {
         <ProductImage product={product} />
         <WishlistControl product={product} savedIds={savedIds} />
       </div>
+
       <div className="of-editorial-best-copy">
         <h3>
           <Link href={`/products/${product.slug}`}>
             {product.name}
           </Link>
         </h3>
-        <p>{formatPrice(product.price, product.currency)}</p>
-        <AddToCartButton product={product} className="of-editorial-add" />
+
+        <ProductDescription
+          product={product}
+          className="of-editorial-card-description"
+        />
+
+        <p className="of-editorial-card-price">
+          {formatPrice(product.price, product.currency)}
+        </p>
+
+        <AddToCartButton
+          product={product}
+          className="of-editorial-add"
+        />
       </div>
     </article>
   );
@@ -132,12 +172,14 @@ function SpaceFeature({ product }) {
   return (
     <section className="of-editorial-space">
       <ProductImage product={product} />
+
       <div className="of-editorial-space-overlay">
         <span className="of-editorial-kicker">MADE FOR YOUR SPACE</span>
         <h2>A little more you.</h2>
         <p>
           Thoughtful finds that make your everyday spaces feel better.
         </p>
+
         <Link href={`/products/${product.slug}`}>
           Discover the collection →
         </Link>
@@ -158,6 +200,7 @@ function NewShowcase({ products, savedIds }) {
           </span>
           <h2>New at OnionFrys.</h2>
         </div>
+
         <Link href="/products">Explore all products →</Link>
       </div>
 
@@ -171,6 +214,7 @@ function NewShowcase({ products, savedIds }) {
               <ProductImage product={product} />
               <WishlistControl product={product} savedIds={savedIds} />
             </div>
+
             <div className="of-editorial-new-copy">
               <div>
                 <h3>
@@ -178,8 +222,17 @@ function NewShowcase({ products, savedIds }) {
                     {product.name}
                   </Link>
                 </h3>
-                <p>{formatPrice(product.price, product.currency)}</p>
+
+                <ProductDescription
+                  product={product}
+                  className="of-editorial-card-description"
+                />
+
+                <p className="of-editorial-card-price">
+                  {formatPrice(product.price, product.currency)}
+                </p>
               </div>
+
               <AddToCartButton
                 product={product}
                 className="of-editorial-add"
@@ -199,15 +252,19 @@ function DetailsFeature({ product }) {
     <section className="of-editorial-details">
       <div className="of-editorial-details-copy">
         <span className="of-editorial-kicker">THE DETAILS MATTER</span>
+
         <h2>Good design lives in the little things.</h2>
+
         <p>
           The small details make the difference. Take a closer look
           at something worth keeping around.
         </p>
+
         <Link href={`/products/${product.slug}`}>
           Take a closer look →
         </Link>
       </div>
+
       <div className="of-editorial-details-image">
         <ProductImage product={product} />
       </div>
@@ -240,8 +297,8 @@ export default async function HomeProducts({
     new_at_onionfrys: remaining.slice(-2),
     details_matter: [
       remaining[4] ||
-        remaining[remaining.length - 1] ||
-        defaultFeatured,
+      remaining[remaining.length - 1] ||
+      defaultFeatured,
     ],
   };
 
@@ -265,8 +322,12 @@ export default async function HomeProducts({
     const selectedIds = [
       ...new Set(selectedRows.map((row) => row.product_id)),
     ];
+
     const existingIds = new Set(products.map((product) => product.id));
-    const missingIds = selectedIds.filter((id) => !existingIds.has(id));
+
+    const missingIds = selectedIds.filter(
+      (id) => !existingIds.has(id)
+    );
 
     if (missingIds.length) {
       try {
@@ -275,6 +336,7 @@ export default async function HomeProducts({
           pageSize: 100,
           sort: "featured",
         });
+
         allProducts = catalogue.products || products;
       } catch {
         allProducts = products;
@@ -318,6 +380,7 @@ export default async function HomeProducts({
               <span className="of-editorial-kicker">EXPLORE</span>
               <h2>Find something unexpected.</h2>
             </div>
+
             <Link href="/products">View all products →</Link>
           </div>
 
@@ -343,6 +406,7 @@ export default async function HomeProducts({
               </span>
               <h2>Best of OnionFrys.</h2>
             </div>
+
             <Link href="/products">Shop everything →</Link>
           </div>
 
