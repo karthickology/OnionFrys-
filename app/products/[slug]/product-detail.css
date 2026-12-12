@@ -866,3 +866,128 @@
     margin-bottom: 5px !important;
   }
 }
+
+
+
+/* =========================================
+   STRUCTURED PRODUCT DESCRIPTION
+========================================= */
+
+.product-page .product-description-layout {
+  width: 100%;
+  margin: 24px 0 28px;
+  color: #62695e;
+}
+
+.product-page .product-description-intro {
+  margin-bottom: 22px;
+}
+
+.product-page .product-description-intro p {
+  margin: 0 0 12px;
+  color: #62695e;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.product-page .product-description-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.product-page .product-description-section {
+  min-width: 0;
+  padding: 17px 18px;
+  border: 1px solid var(--of-line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.product-page .product-description-section h3 {
+  margin: 0 0 10px;
+  color: var(--of-ink);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+}
+
+.product-page .product-description-section p {
+  margin: 0 0 9px;
+  color: #697064;
+  font-size: 12px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.product-page .product-description-section p:last-child {
+  margin-bottom: 0;
+}
+
+/* VARIANT A — EDITORIAL */
+
+.product-page .description-variant-a
+.product-description-section {
+  background: transparent;
+}
+
+/* VARIANT B — REFINED CARDS */
+
+.product-page .description-variant-b
+.product-description-section {
+  background: #fff;
+  box-shadow: 0 4px 15px rgba(32, 35, 31, 0.025);
+}
+
+.product-page .description-variant-b
+.product-description-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.product-page .description-variant-b
+.product-description-section h3::before {
+  content: "";
+  width: 5px;
+  height: 17px;
+  flex: 0 0 5px;
+  border-radius: 5px;
+  background: var(--of-green);
+}
+
+/* MOBILE DESCRIPTION */
+
+@media (max-width: 650px) {
+  .product-page .product-description-layout {
+    margin: 19px 0 24px;
+  }
+
+  .product-page .product-description-intro p {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .product-page .product-description-sections {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .product-page .product-description-section {
+    padding: 15px;
+    border-radius: 13px;
+  }
+
+  .product-page .product-description-section h3 {
+    font-size: 13px;
+  }
+
+  .product-page .product-description-section p {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+}
+
