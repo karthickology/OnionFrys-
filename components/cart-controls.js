@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -17,21 +16,17 @@ import {
 } from "@/lib/ab-testing";
 
 function getStoredExperimentAssignment(experiment) {
-  const assignment = experiment
-    ? getProductExperimentAssignment(experiment)
-    : null;
+  if (!experiment) return null;
+
+  const assignment = getProductExperimentAssignment(experiment);
 
   if (!assignment) return null;
 
   return {
-    experimentId: assignment.experimentId,
-    experimentName: assignment.experimentName,
-    productId: assignment.productId,
-    productType: assignment.productType,
-    variant: {
-      variant_key: assignment.variant?.variant_key || "",
-    },
-    enrolled: Boolean(assignment.enrolled),
+    ...assignment,
+    variant: assignment.variant
+      ? { ...assignment.variant }
+      : null,
   };
 }
 
