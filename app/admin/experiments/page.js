@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminExperimentsPage() {
   const supabase = await createClient();
 
-  if (!supabase) redirect("/login?next=/admin/experiments");
+  if (!supabase) redirect("/login?next=/admin/experiments"); 
 
   const {
     data: { user },
