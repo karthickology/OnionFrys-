@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   formatEcommerceItem,
   pushDataLayerEvent,
@@ -9,12 +8,15 @@ import {
 } from "@/lib/data-layer";
 import {
   getProductExperimentAssignment,
+  getProductExperimentDetails,
 } from "@/lib/ab-testing";
 
-export function ProductViewTracker({ product, experiment = null }) {
+export function ProductViewTracker({
+  product,
+  experiment = null,
+}) {
   const trackedProductId = useRef(null);
   const exposedExperimentIds = useRef(new Set());
-  const [assignment, setAssignment] = useState(null);
 
   useEffect(() => {
     if (!product?.id) return;
@@ -23,15 +25,21 @@ export function ProductViewTracker({ product, experiment = null }) {
       ? getProductExperimentAssignment(experiment)
       : null;
 
-    setAssignment(currentAssignment);
-
     if (trackedProductId.current !== product.id) {
       trackedProductId.current = product.id;
 
       trackEcommerce("view_item", {
         currency: product.currency || "USD",
         value: Number(product.price || 0),
-        items: [formatEcommerceItem(product, 1)],
+        items: [
+          formatEcommerceItem(
+            {
+              ...product,
+              experimentAssignment: currentAssignment,
+            },
+            1
+          ),
+        ],
         experimentAssignment: currentAssignment,
       });
     }
@@ -47,13 +55,7 @@ export function ProductViewTracker({ product, experiment = null }) {
       );
 
       pushDataLayerEvent("experiment_exposure", {
-        experiment_id: currentAssignment.experimentId,
-        experiment_name: currentAssignment.experimentName,
-        experiment_variant:
-          currentAssignment.variant?.variant_key || "",
-        experiment_product_id: currentAssignment.productId,
-        experiment_product_type: currentAssignment.productType,
-        experiment_enrolled: true,
+        ...getProductExperimentDetails(currentAssignment),
         item_id: String(product.id),
         item_name: product.name || product.title || "",
       });
