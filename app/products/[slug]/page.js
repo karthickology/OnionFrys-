@@ -17,6 +17,51 @@ import { ProductViewTracker } from "@/components/product-view-tracker";
 import { ExperimentDescription } from "@/components/experiment-description";
 import "./product-detail.css";
 
+async function getPhysicalProductExperiment(productId) {
+  const supabase = await createClient();
+
+  if (!supabase) return null;
+
+  const { data: experiment, error } = await supabase
+    .from("product_experiments")
+    .select(`
+      id,
+      product_id,
+      product_type,
+      experiment_name,
+      status,
+      traffic_percentage
+    `)
+    .eq("product_id", productId)
+    .eq("product_type", "physical")
+    .eq("status", "running")
+    .maybeSingle();
+
+  if (error || !experiment) return null;
+
+  const { data: variants, error: variantsError } = await supabase
+    .from("product_experiment_variants")
+    .select(`
+      id,
+      experiment_id,
+      variant_key,
+      variant_name,
+      traffic_weight,
+      is_control,
+      content,
+      sort_order
+    `)
+    .eq("experiment_id", experiment.id)
+    .order("sort_order", { ascending: true });
+
+  if (variantsError || !variants?.length) return null;
+
+  return {
+    ...experiment,
+    variants,
+  };
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
@@ -86,9 +131,10 @@ export default async function ProductDetailPage({ params }) {
 
   if (!product) notFound();
 
-  const [relatedProducts, supabase] = await Promise.all([
+  const [relatedProducts, supabase, experiment] = await Promise.all([
     getRelatedProducts(product.id),
     createClient(),
+    getPhysicalProductExperiment(product.id),
   ]);
 
   let initialSaved = false;
@@ -129,7 +175,10 @@ export default async function ProductDetailPage({ params }) {
 
   return (
     <main className="catalog-page product-page">
-      <ProductViewTracker product={product} />
+      <ProductViewTracker
+        product={product}
+        experiment={experiment}
+      />
 
       <header className="catalog-topbar">
         <Link className="catalog-brand" href="/">
@@ -194,7 +243,10 @@ export default async function ProductDetailPage({ params }) {
               )}
             </div>
 
-            <ExperimentDescription product={product} />
+            <ExperimentDescription
+              product={product}
+              experiment={experiment}
+            />
 
             <div className="product-detail-benefits">
               <div>
