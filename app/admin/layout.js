@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import SignOutButton from "@/components/sign-out-button";
 
@@ -36,6 +35,7 @@ const navigation = [
       { label: "Homepage", href: "/admin/homepage", icon: "⌂" },
       { label: "Analytics", href: "/admin/analytics", icon: "▤" },
       { label: "Automations", href: "/admin/automations", icon: "◷" },
+      { label: "A/B Testing", href: "/admin/experiments", icon: "⌁" },
     ],
   },
   {
@@ -116,4 +116,3 @@ export default function AdminLayout({ children }) {
     </div>
   );
 }
-
