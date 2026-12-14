@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -24,6 +25,26 @@ function formatMoney(amount, currency = "USD") {
   } catch {
     return `${Number(amount || 0).toFixed(2)} ${code}`;
   }
+}
+
+function getFirstExperimentAssignment(items) {
+  return (
+    items.find((item) => item?.experimentAssignment)
+      ?.experimentAssignment || null
+  );
+}
+
+function getTrackedItems(items) {
+  return items.map((item) =>
+    formatEcommerceItem(
+      {
+        ...item,
+        productId: item.digitalProductId || item.productId,
+        experimentAssignment: item.experimentAssignment || null,
+      },
+      item.quantity
+    )
+  );
 }
 
 export default function CheckoutForm({ customerEmail, customerName }) {
@@ -64,15 +85,8 @@ export default function CheckoutForm({ customerEmail, customerName }) {
 
     trackEcommerce("begin_checkout", {
       currency: String(items[0]?.currency || "USD").toUpperCase(),
-      items: items.map((item) =>
-        formatEcommerceItem(
-          {
-            ...item,
-            productId: item.digitalProductId || item.productId,
-          },
-          item.quantity
-        )
-      ),
+      items: getTrackedItems(items),
+      experimentAssignment: getFirstExperimentAssignment(items),
     });
   }, [items]);
 
@@ -141,15 +155,8 @@ export default function CheckoutForm({ customerEmail, customerName }) {
         currency: String(result.currency || "USD").toUpperCase(),
         value: Number(result.total || 0),
         transaction_id: result.orderNumber,
-        items: items.map((item) =>
-          formatEcommerceItem(
-            {
-              ...item,
-              productId: item.digitalProductId || item.productId,
-            },
-            item.quantity
-          )
-        ),
+        items: getTrackedItems(items),
+        experimentAssignment: getFirstExperimentAssignment(items),
       });
 
       writeCart([]);
@@ -370,9 +377,7 @@ export default function CheckoutForm({ customerEmail, customerName }) {
             <div className="checkout-divider" />
 
             <div className="checkout-section-heading">
-              <span className="checkout-section-number">
-                {isDigitalOnly ? "02" : "02"}
-              </span>
+              <span className="checkout-section-number">02</span>
               <div>
                 <h2>Discount code</h2>
                 <p>Have a coupon? Enter it below.</p>
