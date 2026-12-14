@@ -101,26 +101,6 @@ async function getExperimentProduct(supabase, productType, productId) {
 
 /**
  * Create or update a product experiment.
- *
- * Expected input:
- * {
- *   id?: UUID,
- *   product_type: "physical" | "digital",
- *   product_id: UUID,
- *   experiment_name: string,
- *   status: "draft" | "running" | "paused" | "completed",
- *   traffic_percentage: number,
- *   variants: [
- *     {
- *       variant_key: "A",
- *       variant_name: "Control",
- *       traffic_weight: 50,
- *       is_control: true,
- *       content: { description: "..." },
- *       sort_order: 0
- *     }
- *   ]
- * }
  */
 export async function saveProductExperiment(formData) {
   const { supabase, error: authError } = await getAdminClient();
@@ -406,6 +386,22 @@ export async function saveProductExperiment(formData) {
         experimentError?.code === "23505"
           ? "This product already has a running experiment, or an experiment with that name."
           : experimentError?.message || "Experiment could not be saved.",
+    };
+  }
+
+  // Prepare the experiment's control variant for an update.
+  // This prevents a unique-control constraint conflict when
+  // changing the control from one variant to another.
+  const { error: clearControlError } = await supabase
+    .from("product_experiment_variants")
+    .update({ is_control: false })
+    .eq("experiment_id", experiment.id);
+
+  if (clearControlError) {
+    return {
+      success: false,
+      message: `Experiment settings were saved, but the existing control variant could not be reset: ${clearControlError.message}`,
+      experiment,
     };
   }
 
