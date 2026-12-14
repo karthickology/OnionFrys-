@@ -29,6 +29,49 @@ async function getDigitalProduct(slug) {
   return product;
 }
 
+async function getDigitalProductExperiment(productId) {
+  const supabase = await createDigitalServerClient();
+
+  const { data: experiment, error } = await supabase
+    .from("product_experiments")
+    .select(`
+      id,
+      product_id,
+      product_type,
+      experiment_name,
+      status,
+      traffic_percentage
+    `)
+    .eq("product_id", productId)
+    .eq("product_type", "digital")
+    .eq("status", "running")
+    .maybeSingle();
+
+  if (error || !experiment) return null;
+
+  const { data: variants, error: variantsError } = await supabase
+    .from("product_experiment_variants")
+    .select(`
+      id,
+      experiment_id,
+      variant_key,
+      variant_name,
+      traffic_weight,
+      is_control,
+      content,
+      sort_order
+    `)
+    .eq("experiment_id", experiment.id)
+    .order("sort_order", { ascending: true });
+
+  if (variantsError || !variants?.length) return null;
+
+  return {
+    ...experiment,
+    variants,
+  };
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getDigitalProduct(slug);
@@ -107,6 +150,8 @@ export default async function DigitalProductPage({ params }) {
 
   if (!product) notFound();
 
+  const experiment = await getDigitalProductExperiment(product.id);
+
   const gallery = Array.isArray(product.gallery)
     ? product.gallery
     : [];
@@ -135,7 +180,10 @@ export default async function DigitalProductPage({ params }) {
 
   return (
     <main className="digital-container digital-section digital-product-page">
-      <ProductViewTracker product={product} />
+      <ProductViewTracker
+        product={product}
+        experiment={experiment}
+      />
 
       <nav className="digital-breadcrumb" aria-label="Breadcrumb">
         <Link href="/digital">Digital Home</Link>
