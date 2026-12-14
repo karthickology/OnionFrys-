@@ -130,7 +130,7 @@ export async function generateMetadata({ params }) {
       card: product.cover_image_url
         ? "summary_large_image"
         : "summary",
-      title: `${seoTitle} | OnionFrys`,
+      title: seoTitle,
       description,
       images: product.cover_image_url
         ? [product.cover_image_url]
@@ -284,6 +284,7 @@ export default async function DigitalProductPage({ params }) {
                     currency: product.currency,
                     cover_image_url: product.cover_image_url,
                   }}
+                  experiment={experiment}
                 />
               )}
 
