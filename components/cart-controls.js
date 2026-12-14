@@ -12,8 +12,34 @@ import {
   formatEcommerceItem,
   trackEcommerce,
 } from "@/lib/data-layer";
+import {
+  getProductExperimentAssignment,
+} from "@/lib/ab-testing";
 
-export function AddToCartButton({ product, className = "" }) {
+function getStoredExperimentAssignment(experiment) {
+  const assignment = experiment
+    ? getProductExperimentAssignment(experiment)
+    : null;
+
+  if (!assignment) return null;
+
+  return {
+    experimentId: assignment.experimentId,
+    experimentName: assignment.experimentName,
+    productId: assignment.productId,
+    productType: assignment.productType,
+    variant: {
+      variant_key: assignment.variant?.variant_key || "",
+    },
+    enrolled: Boolean(assignment.enrolled),
+  };
+}
+
+export function AddToCartButton({
+  product,
+  experiment = null,
+  className = "",
+}) {
   const [added, setAdded] = useState(false);
 
   const canAdd =
@@ -22,6 +48,9 @@ export function AddToCartButton({ product, className = "" }) {
 
   function handleAdd() {
     if (!canAdd) return;
+
+    const experimentAssignment =
+      getStoredExperimentAssignment(experiment);
 
     const item = {
       productId: product.id,
@@ -34,6 +63,7 @@ export function AddToCartButton({ product, className = "" }) {
       imageUrl: product.image?.url || "",
       imageAlt: product.image?.alt || product.name,
       stock: Number(product.stock),
+      experimentAssignment,
     };
 
     addCartItem(item);
@@ -42,6 +72,7 @@ export function AddToCartButton({ product, className = "" }) {
       currency: item.currency,
       value: item.price,
       items: [formatEcommerceItem(item, 1)],
+      experimentAssignment,
     });
 
     setAdded(true);
