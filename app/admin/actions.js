@@ -12,6 +12,16 @@ const allowedStatuses = [
   "failed",
 ];
 
+const allowedExperimentStatuses = [
+  "draft",
+  "running",
+  "paused",
+  "completed",
+];
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function getAdminClient() {
   const supabase = await createClient();
 
@@ -40,7 +50,500 @@ function validSlug(value) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 }
 
+function revalidateProductPages(productType, slug) {
+  revalidatePath("/admin");
+  revalidatePath("/admin/marketing");
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+
+  if (productType === "physical") {
+    revalidatePath("/products");
+    if (slug) {
+      revalidatePath(`/products/${slug}`);
+      revalidatePath(`/admin/products/${slug}`);
+    }
+  }
+
+  if (productType === "digital") {
+    revalidatePath("/digital");
+    if (slug) {
+      revalidatePath(`/digital/${slug}`);
+    }
+  }
+}
+
+// ============================================
+// EXPERIMENT MANAGEMENT
+// ============================================
+
+async function getExperimentProduct(supabase, productType, productId) {
+  const table =
+    productType === "physical" ? "products" : "digital_products";
+
+  const { data, error } = await supabase
+    .from(table)
+    .select("id, slug")
+    .eq("id", productId)
+    .maybeSingle();
+
+  if (error) {
+    return {
+      error: `Could not verify the product: ${error.message}`,
+    };
+  }
+
+  if (!data) {
+    return { error: "The selected product could not be found." };
+  }
+
+  return { product: data };
+}
+
+/**
+ * Create or update a product experiment.
+ *
+ * Expected input:
+ * {
+ *   id?: UUID,
+ *   product_type: "physical" | "digital",
+ *   product_id: UUID,
+ *   experiment_name: string,
+ *   status: "draft" | "running" | "paused" | "completed",
+ *   traffic_percentage: number,
+ *   variants: [
+ *     {
+ *       variant_key: "A",
+ *       variant_name: "Control",
+ *       traffic_weight: 50,
+ *       is_control: true,
+ *       content: { description: "..." },
+ *       sort_order: 0
+ *     }
+ *   ]
+ * }
+ */
+export async function saveProductExperiment(formData) {
+  const { supabase, error: authError } = await getAdminClient();
+
+  if (authError) {
+    return { success: false, message: authError };
+  }
+
+  if (!formData || typeof formData !== "object") {
+    return {
+      success: false,
+      message: "Invalid experiment information.",
+    };
+  }
+
+  const id = cleanText(formData.id, 100);
+  const productType = cleanText(formData.product_type, 20);
+  const productId = cleanText(formData.product_id, 100);
+  const experimentName = cleanText(formData.experiment_name, 200);
+  const status = cleanText(formData.status || "draft", 20);
+  const trafficPercentage = Number(formData.traffic_percentage ?? 100);
+
+  if (id && !UUID_PATTERN.test(id)) {
+    return {
+      success: false,
+      message: "Invalid experiment ID.",
+    };
+  }
+
+  if (!["physical", "digital"].includes(productType)) {
+    return {
+      success: false,
+      message: "Choose a valid product type.",
+    };
+  }
+
+  if (!UUID_PATTERN.test(productId)) {
+    return {
+      success: false,
+      message: "A valid product ID is required.",
+    };
+  }
+
+  if (!experimentName) {
+    return {
+      success: false,
+      message: "Enter an experiment name.",
+    };
+  }
+
+  if (!allowedExperimentStatuses.includes(status)) {
+    return {
+      success: false,
+      message: "Invalid experiment status.",
+    };
+  }
+
+  if (
+    !Number.isFinite(trafficPercentage) ||
+    trafficPercentage < 0 ||
+    trafficPercentage > 100
+  ) {
+    return {
+      success: false,
+      message: "Traffic allocation must be between 0 and 100.",
+    };
+  }
+
+  const variants = Array.isArray(formData.variants)
+    ? formData.variants
+    : [];
+
+  if (variants.length < 2 || variants.length > 26) {
+    return {
+      success: false,
+      message: "An experiment must have between 2 and 26 variants.",
+    };
+  }
+
+  const cleanedVariants = [];
+  const usedKeys = new Set();
+
+  for (let index = 0; index < variants.length; index++) {
+    const variant = variants[index];
+
+    if (!variant || typeof variant !== "object") {
+      return {
+        success: false,
+        message: `Variant ${index + 1} is invalid.`,
+      };
+    }
+
+    const variantKey = cleanText(
+      variant.variant_key,
+      1
+    ).toUpperCase();
+
+    const variantName = cleanText(variant.variant_name, 150);
+    const trafficWeight = Number(variant.traffic_weight);
+    const isControl = variant.is_control === true;
+    const content =
+      variant.content &&
+      typeof variant.content === "object" &&
+      !Array.isArray(variant.content)
+        ? variant.content
+        : null;
+
+    if (!/^[A-Z]$/.test(variantKey)) {
+      return {
+        success: false,
+        message: `Variant ${index + 1} must use a letter from A to Z.`,
+      };
+    }
+
+    if (usedKeys.has(variantKey)) {
+      return {
+        success: false,
+        message: `Variant ${variantKey} is duplicated.`,
+      };
+    }
+
+    usedKeys.add(variantKey);
+
+    if (!variantName) {
+      return {
+        success: false,
+        message: `Enter a name for variant ${variantKey}.`,
+      };
+    }
+
+    if (
+      !Number.isFinite(trafficWeight) ||
+      trafficWeight <= 0 ||
+      trafficWeight > 100
+    ) {
+      return {
+        success: false,
+        message: `Variant ${variantKey} must have a traffic weight greater than 0 and no more than 100.`,
+      };
+    }
+
+    if (!content) {
+      return {
+        success: false,
+        message: `Variant ${variantKey} has invalid content. Content must be an object.`,
+      };
+    }
+
+    let serializedContent;
+
+    try {
+      serializedContent = JSON.stringify(content);
+
+      if (serializedContent.length > 100000) {
+        return {
+          success: false,
+          message: `Variant ${variantKey} content is too large.`,
+        };
+      }
+    } catch {
+      return {
+        success: false,
+        message: `Variant ${variantKey} content could not be processed.`,
+      };
+    }
+
+    cleanedVariants.push({
+      variant_key: variantKey,
+      variant_name: variantName,
+      traffic_weight: trafficWeight,
+      is_control: isControl,
+      content: JSON.parse(serializedContent),
+      sort_order: Number.isInteger(Number(variant.sort_order))
+        ? Number(variant.sort_order)
+        : index,
+    });
+  }
+
+  const totalWeight = cleanedVariants.reduce(
+    (total, variant) => total + variant.traffic_weight,
+    0
+  );
+
+  if (Math.abs(totalWeight - 100) > 0.01) {
+    return {
+      success: false,
+      message: `Variant traffic weights must total 100%. Current total: ${totalWeight}%.`,
+    };
+  }
+
+  const controlVariants = cleanedVariants.filter(
+    (variant) => variant.is_control
+  );
+
+  if (controlVariants.length !== 1) {
+    return {
+      success: false,
+      message: "Choose exactly one control variant.",
+    };
+  }
+
+  if (status === "running" && trafficPercentage === 0) {
+    return {
+      success: false,
+      message: "A running experiment must have traffic allocation above 0%.",
+    };
+  }
+
+  // Verify that the target product exists.
+  const { product, error: productError } =
+    await getExperimentProduct(supabase, productType, productId);
+
+  if (productError) {
+    return { success: false, message: productError };
+  }
+
+  // If updating, make sure the experiment exists and belongs to
+  // the same product.
+  if (id) {
+    const { data: existingExperiment, error: existingError } =
+      await supabase
+        .from("product_experiments")
+        .select("id, product_type, product_id")
+        .eq("id", id)
+        .maybeSingle();
+
+    if (existingError || !existingExperiment) {
+      return {
+        success: false,
+        message:
+          existingError?.message || "Experiment could not be found.",
+      };
+    }
+
+    if (
+      existingExperiment.product_type !== productType ||
+      existingExperiment.product_id !== productId
+    ) {
+      return {
+        success: false,
+        message: "An experiment cannot be moved to another product.",
+      };
+    }
+  }
+
+  const experimentPayload = {
+    product_type: productType,
+    product_id: productId,
+    experiment_name: experimentName,
+    status,
+    traffic_percentage: trafficPercentage,
+    updated_at: new Date().toISOString(),
+  };
+
+  let experiment;
+  let experimentError;
+
+  if (id) {
+    const result = await supabase
+      .from("product_experiments")
+      .update(experimentPayload)
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
+
+    experiment = result.data;
+    experimentError = result.error;
+  } else {
+    const result = await supabase
+      .from("product_experiments")
+      .insert(experimentPayload)
+      .select("*")
+      .single();
+
+    experiment = result.data;
+    experimentError = result.error;
+  }
+
+  if (experimentError || !experiment) {
+    return {
+      success: false,
+      message:
+        experimentError?.code === "23505"
+          ? "This product already has a running experiment, or an experiment with that name."
+          : experimentError?.message || "Experiment could not be saved.",
+    };
+  }
+
+  // Add or update all submitted variants.
+  const variantRows = cleanedVariants.map((variant) => ({
+    ...variant,
+    experiment_id: experiment.id,
+    updated_at: new Date().toISOString(),
+  }));
+
+  const { error: variantError } = await supabase
+    .from("product_experiment_variants")
+    .upsert(variantRows, {
+      onConflict: "experiment_id,variant_key",
+    });
+
+  if (variantError) {
+    return {
+      success: false,
+      message: `Experiment settings were saved, but variants could not be saved: ${variantError.message}`,
+      experiment,
+    };
+  }
+
+  // Remove variants that were deleted from the submitted configuration.
+  const submittedKeys = cleanedVariants.map(
+    (variant) => variant.variant_key
+  );
+
+  const { data: existingVariants, error: existingVariantsError } =
+    await supabase
+      .from("product_experiment_variants")
+      .select("id, variant_key")
+      .eq("experiment_id", experiment.id);
+
+  if (existingVariantsError) {
+    return {
+      success: false,
+      message: `Variants were saved, but the old variant list could not be checked: ${existingVariantsError.message}`,
+      experiment,
+    };
+  }
+
+  const obsoleteVariantIds = (existingVariants || [])
+    .filter((variant) => !submittedKeys.includes(variant.variant_key))
+    .map((variant) => variant.id);
+
+  if (obsoleteVariantIds.length > 0) {
+    const { error: deleteVariantsError } = await supabase
+      .from("product_experiment_variants")
+      .delete()
+      .in("id", obsoleteVariantIds);
+
+    if (deleteVariantsError) {
+      return {
+        success: false,
+        message: `Experiment was saved, but old variants could not be removed: ${deleteVariantsError.message}`,
+        experiment,
+      };
+    }
+  }
+
+  revalidateProductPages(productType, product.slug);
+
+  return {
+    success: true,
+    experiment,
+    message: id
+      ? "Experiment updated successfully."
+      : "Experiment created successfully.",
+  };
+}
+
+/**
+ * Delete an experiment.
+ * Its variants are automatically deleted by the database cascade.
+ */
+export async function deleteProductExperiment(experimentId) {
+  const { supabase, error: authError } = await getAdminClient();
+
+  if (authError) {
+    return { success: false, message: authError };
+  }
+
+  const id = cleanText(experimentId, 100);
+
+  if (!UUID_PATTERN.test(id)) {
+    return {
+      success: false,
+      message: "Invalid experiment ID.",
+    };
+  }
+
+  const { data: experiment, error: lookupError } = await supabase
+    .from("product_experiments")
+    .select("id, product_type, product_id")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (lookupError || !experiment) {
+    return {
+      success: false,
+      message: lookupError?.message || "Experiment not found.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("product_experiments")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+
+  const { product } = await getExperimentProduct(
+    supabase,
+    experiment.product_type,
+    experiment.product_id
+  );
+
+  revalidateProductPages(
+    experiment.product_type,
+    product?.slug
+  );
+
+  return {
+    success: true,
+    message: "Experiment and its variants deleted successfully.",
+  };
+}
+
+// ============================================
 // UPDATE ORDER STATUS
+// ============================================
 
 export async function updateOrderStatus(orderId, newStatus) {
   if (!allowedStatuses.includes(newStatus)) {
@@ -74,7 +577,9 @@ export async function updateOrderStatus(orderId, newStatus) {
   };
 }
 
+// ============================================
 // CREATE PHYSICAL PRODUCT
+// ============================================
 
 export async function createProduct(formData) {
   const { supabase, error: authError } = await getAdminClient();
@@ -254,7 +759,9 @@ export async function createProduct(formData) {
   };
 }
 
+// ============================================
 // UPDATE PHYSICAL PRODUCT DETAILS + SEO + IMAGE ALT TEXT
+// ============================================
 
 export async function updateProductDetails(productId, formData) {
   const { supabase, error: authError } = await getAdminClient();
@@ -350,7 +857,9 @@ export async function updateProductDetails(productId, formData) {
   };
 }
 
+// ============================================
 // KEEP LEGACY DESCRIPTION ACTION
+// ============================================
 
 export async function updateProductDescription(productId, description) {
   const { supabase, error: authError } = await getAdminClient();
@@ -380,7 +889,9 @@ export async function updateProductDescription(productId, description) {
   };
 }
 
+// ============================================
 // CREATE COUPON
+// ============================================
 
 export async function createCoupon(formData) {
   const { supabase, error: authError } = await getAdminClient();
