@@ -5,6 +5,7 @@ import { createDigitalServerClient } from "@/lib/digital/supabase";
 import DigitalAddToCartButton from "@/components/digital-add-to-cart-button";
 import WishlistButton from "@/components/wishlist-button";
 import { ProductViewTracker } from "@/components/product-view-tracker";
+import { ExperimentDescription } from "@/components/experiment-description";
 
 const BASE_URL = "https://onionfrys.store";
 
@@ -337,7 +338,11 @@ export default async function DigitalProductPage({ params }) {
             <span className="digital-eyebrow">THE DETAILS</span>
             <h2>Made for your next idea.</h2>
           </div>
-          <p>{product.description}</p>
+
+          <ExperimentDescription
+            product={product}
+            experiment={experiment}
+          />
         </section>
       )}
 
