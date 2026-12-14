@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getExperimentAssignment } from "@/lib/ab-testing";
+import { getProductExperimentAssignment } from "@/lib/ab-testing";
 
 const SECTION_HEADINGS = [
   { label: "How it works", pattern: "How it works" },
@@ -30,9 +30,7 @@ function splitIntoParagraphs(value) {
   const paragraphs = [];
 
   for (let index = 0; index < sentences.length; index += 2) {
-    paragraphs.push(
-      sentences.slice(index, index + 2).join(" ")
-    );
+    paragraphs.push(sentences.slice(index, index + 2).join(" "));
   }
 
   return paragraphs.length ? paragraphs : [text];
@@ -91,16 +89,30 @@ function parseDescription(value) {
   };
 }
 
-export function ExperimentDescription({ product }) {
-  const [variant, setVariant] = useState("A");
+export function ExperimentDescription({ product, experiment = null }) {
+  const [assignment, setAssignment] = useState(null);
 
   useEffect(() => {
-    setVariant(getExperimentAssignment() === "B" ? "B" : "A");
-  }, []);
+    if (!experiment) {
+      setAssignment(null);
+      return;
+    }
+
+    setAssignment(getProductExperimentAssignment(experiment));
+  }, [experiment]);
+
+  const variantDescription =
+    assignment?.variant?.content?.description;
+
+  const descriptionText =
+    typeof variantDescription === "string" &&
+    variantDescription.trim()
+      ? variantDescription
+      : product?.description;
 
   const description = useMemo(
-    () => parseDescription(product?.description),
-    [product?.description]
+    () => parseDescription(descriptionText),
+    [descriptionText]
   );
 
   if (
@@ -113,10 +125,14 @@ export function ExperimentDescription({ product }) {
   return (
     <div
       className={`product-description-layout ${
-        variant === "B"
-          ? "description-variant-b"
+        assignment?.variant?.variant_key
+          ? `description-variant-${assignment.variant.variant_key.toLowerCase()}`
           : "description-variant-a"
       }`}
+      data-experiment-id={assignment?.experimentId || undefined}
+      data-experiment-variant={
+        assignment?.variant?.variant_key || undefined
+      }
     >
       {description.introduction.length > 0 && (
         <div className="product-description-intro">
