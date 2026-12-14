@@ -285,6 +285,7 @@ export default async function ProductDetailPage({ params }) {
             <div className="product-purchase-actions">
               <AddToCartButton
                 product={product}
+                experiment={experiment}
                 className="product-detail-cta"
               />
 
