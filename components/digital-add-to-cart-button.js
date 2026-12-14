@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -24,14 +23,10 @@ export default function DigitalAddToCartButton({
 
     const experimentAssignment = assignment
       ? {
-          experimentId: assignment.experimentId,
-          experimentName: assignment.experimentName,
-          productId: assignment.productId,
-          productType: assignment.productType,
-          variant: {
-            variant_key: assignment.variant?.variant_key || "",
-          },
-          enrolled: Boolean(assignment.enrolled),
+          ...assignment,
+          variant: assignment.variant
+            ? { ...assignment.variant }
+            : null,
         }
       : null;
 
