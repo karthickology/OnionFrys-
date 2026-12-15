@@ -1,4 +1,3 @@
-
 /* =========================================
    ONIONFRYS — RESPONSIVE HOMEPAGE
 ========================================= */
@@ -837,8 +836,6 @@
   }
 }
 
-
-
 /* Category tile improvements */
 
 .home-category-link {
@@ -889,9 +886,6 @@
   }
 }
 
-
-
-
 /* Footer refinement */
 
 /* Center footer content */
@@ -905,9 +899,6 @@
   justify-content: center;
   text-align: center;
 }
-
-
-
 
 /* =========================================
    ONIONFRYS — MODERN GEN-Z STOREFRONT
@@ -1464,7 +1455,6 @@
   }
 }
 
-
 /* =========================================
    ONIONFRYS — FINAL RESPONSIVE REFINEMENT
 ========================================= */
@@ -1798,6 +1788,8 @@
 
   .home-footer-main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+
     gap: 34px 20px;
     padding-bottom: 32px;
   }
@@ -1856,9 +1848,6 @@
     font-size: 58px;
   }
 }
-
-
-
 
 /* =========================================
    ONIONFRYS — FINAL HEADER + PRODUCT GRID
@@ -2031,8 +2020,6 @@
     font-size: 11px;
   }
 }
-
-
 
 /* =========================================
    ONIONFRYS — SHADED PROMOTION REDESIGN
@@ -2228,7 +2215,7 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   backdrop-filter: blur(12px);
-}
+}   
 
 /* =========================================
    PHYSICAL + DIGITAL SHOPPING PATHS
@@ -2236,17 +2223,17 @@
 
 .home-shopping-paths {
   width: 100%;
-  margin: 0 0 100px;
+  margin: 0 0 82px;
 }
 
 .home-shopping-heading {
   max-width: 650px;
-  margin: 0 0 28px;
+  margin: 0 0 23px;
 }
 
 .home-shopping-heading > span {
   display: block;
-  margin-bottom: 13px;
+  margin-bottom: 10px;
   color: #7b876d;
   font-size: 10px;
   font-weight: 850;
@@ -2256,16 +2243,17 @@
 .home-shopping-heading h2 {
   margin: 0;
   color: #20251b;
-  font-size: clamp(29px, 3.8vw, 45px);
+  font-size: clamp(29px, 3.8vw, 43px);
   font-weight: 850;
   line-height: 1.08;
-  letter-spacing: -2.2px;
+  letter-spacing: -2px;
 }
 
 .home-shopping-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 17px;
+  align-items: center;
 }
 
 .home-shopping-card {
@@ -2273,61 +2261,67 @@
   isolation: isolate;
   display: flex;
   min-width: 0;
-  min-height: 315px;
+  min-height: 228px;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(25px, 3.5vw, 43px);
+  padding: 25px 28px;
   overflow: hidden;
-  border: 1px solid rgba(32, 37, 27, .07);
-  border-radius: 15px;
+  border: 1px solid rgba(32, 37, 27, .08);
+  border-radius: 10px;
   color: #20251b;
   text-decoration: none;
-  box-shadow: 0 12px 35px rgba(32, 37, 27, .055);
-  transition:
-    transform .3s ease,
-    box-shadow .3s ease;
+  box-shadow: 0 8px 24px rgba(32, 37, 27, .055);
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+
+.home-shopping-card:nth-child(2) {
+  transform: translateY(12px);
 }
 
 .home-shopping-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 22px 45px rgba(32, 37, 27, .11);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(32, 37, 27, .11);
+}
+
+.home-shopping-card:nth-child(2):hover {
+  transform: translateY(8px);
 }
 
 .home-shopping-physical {
   background:
-    radial-gradient(circle at 85% 25%, rgba(255,255,255,.85), transparent 34%),
-    linear-gradient(135deg, #eaf3dd, #dcebc9);
+    radial-gradient(circle at 92% 18%, rgba(255,255,255,.78), transparent 32%),
+    linear-gradient(125deg, #edf4e4, #dcebc9);
 }
 
 .home-shopping-digital {
   background:
-    radial-gradient(circle at 85% 25%, rgba(255,255,255,.14), transparent 34%),
-    linear-gradient(135deg, #29382b, #17231a);
+    radial-gradient(circle at 92% 18%, rgba(255,255,255,.12), transparent 32%),
+    linear-gradient(125deg, #2b3b2d, #18251b);
   color: #fff;
 }
 
 .home-shopping-index {
   position: relative;
   z-index: 2;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 850;
-  letter-spacing: 1.8px;
-  opacity: .65;
+  letter-spacing: 1.7px;
+  opacity: .68;
 }
 
 .home-shopping-card-content {
   position: relative;
   z-index: 2;
-  max-width: 430px;
+  max-width: 390px;
 }
 
 .home-shopping-kicker {
   display: block;
-  margin-bottom: 13px;
+  margin-bottom: 9px;
   color: #71845b;
   font-size: 9px;
   font-weight: 850;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.6px;
 }
 
 .home-shopping-digital .home-shopping-kicker {
@@ -2336,10 +2330,10 @@
 
 .home-shopping-card h3 {
   margin: 0;
-  font-size: clamp(30px, 3.5vw, 47px);
+  font-size: clamp(27px, 3vw, 38px);
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -2.5px;
+  line-height: 1.02;
+  letter-spacing: -1.8px;
 }
 
 .home-shopping-physical h3 span {
@@ -2351,11 +2345,11 @@
 }
 
 .home-shopping-card p {
-  max-width: 370px;
-  margin: 17px 0 22px;
+  max-width: 340px;
+  margin: 11px 0 15px;
   color: #687160;
-  font-size: 13px;
-  line-height: 1.75;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .home-shopping-digital p {
@@ -2365,15 +2359,20 @@
 .home-shopping-link {
   display: inline-flex;
   align-items: center;
-  gap: 22px;
-  min-height: 44px;
-  padding: 0 15px;
-  border: 1px solid rgba(32, 37, 27, .2);
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(32, 37, 27, .16);
   border-radius: 3px;
   color: #20251b;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 850;
-  transition: background .2s ease, color .2s ease;
+  transition: background .2s ease, color .2s ease, gap .2s ease;
+}
+
+.home-shopping-link > span {
+  font-size: 14px;
 }
 
 .home-shopping-physical .home-shopping-link {
@@ -2382,16 +2381,18 @@
 }
 
 .home-shopping-physical:hover .home-shopping-link {
+  gap: 23px;
   background: #526b35;
 }
 
 .home-shopping-digital .home-shopping-link {
-  border-color: rgba(255,255,255,.35);
+  border-color: rgba(255,255,255,.28);
   background: #c4f36b;
   color: #20251b;
 }
 
 .home-shopping-digital:hover .home-shopping-link {
+  gap: 23px;
   background: #fff;
 }
 
@@ -2399,166 +2400,152 @@
   position: absolute;
   z-index: 0;
   top: 50%;
-  right: -25px;
+  right: -22px;
   display: grid;
-  width: 190px;
-  height: 190px;
+  width: 148px;
+  height: 148px;
   place-items: center;
   border: 1px solid rgba(32, 37, 27, .13);
   border-radius: 50%;
-  color: rgba(32, 37, 27, .12);
-  font-size: 70px;
+  color: rgba(32, 37, 27, .11);
+  font-size: 55px;
   font-weight: 950;
-  letter-spacing: -8px;
+  letter-spacing: -6px;
   transform: translateY(-50%) rotate(-15deg);
-  transition: transform .5s ease;
+  transition: transform .45s ease;
   pointer-events: none;
 }
 
+.home-shopping-orbit::before,
+.home-shopping-orbit::after {
+  position: absolute;
+  inset: 13px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: "";
+}
+
+.home-shopping-orbit::after {
+  inset: 27px;
+}
+
 .home-shopping-digital .home-shopping-orbit {
-  border-color: rgba(255,255,255,.15);
-  color: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.16);
+  color: rgba(255,255,255,.13);
 }
 
 .home-shopping-card:hover .home-shopping-orbit {
-  transform: translateY(-50%) rotate(0deg) scale(1.08);
+  transform: translateY(-50%) rotate(0deg) scale(1.06);
 }
-
-/* =========================================
-   RESPONSIVE PROMOTION + SHOPPING PATHS
-========================================= */
 
 @media (max-width: 900px) {
-  .home-promo {
-    min-height: 440px;
-  }
-
-  .home-promo-image {
-    min-height: 440px;
-  }
-
-  .home-promo-content {
-    padding: 35px;
-  }
-
-  .home-promo-content h1 {
-    font-size: clamp(42px, 6vw, 60px);
-    letter-spacing: -3px;
-  }
-
   .home-shopping-card {
-    min-height: 290px;
-  }
-}
-
-@media (max-width: 760px) {
-  .home-promo {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    margin: 20px 0 35px;
-    border-radius: 16px;
-  }
-
-  .home-promo-image {
-    grid-row: 1;
-    width: calc(100% - 16px);
-    min-height: 0;
-    margin: 8px;
-    aspect-ratio: 4 / 3;
-    border-radius: 11px;
-  }
-
-  .home-promo-content {
-    grid-row: 2;
-    padding: 27px 23px 29px;
-  }
-
-  .home-promo-eyebrow {
-    margin-bottom: 17px;
-    font-size: 9px;
-  }
-
-  .home-promo-content h1 {
-    font-size: clamp(39px, 10vw, 55px);
-    line-height: 1;
-    letter-spacing: -2.5px;
-  }
-
-  .home-promo-content > p {
-    margin: 17px 0 22px;
-    font-size: 13px;
-  }
-
-  .home-promo-controls {
-    margin-top: 24px;
-  }
-
-  .home-promo-image-label {
-    right: 16px;
-    bottom: 16px;
-    padding: 10px 12px;
-    font-size: 8px;
-  }
-
-  .home-shopping-paths {
-    margin-bottom: 65px;
-  }
-
-  .home-shopping-heading {
-    margin-bottom: 20px;
-  }
-
-  .home-shopping-heading h2 {
-    font-size: clamp(29px, 8vw, 39px);
-    letter-spacing: -1.7px;
-  }
-
-  .home-shopping-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 13px;
-  }
-
-  .home-shopping-card {
-    min-height: 265px;
-    padding: 25px 23px;
-    border-radius: 12px;
-  }
-
-  .home-shopping-card h3 {
-    font-size: clamp(34px, 9vw, 43px);
-  }
-
-  .home-shopping-card p {
-    max-width: 310px;
-    margin: 14px 0 18px;
-    font-size: 12px;
+    min-height: 220px;
+    padding: 23px;
   }
 
   .home-shopping-orbit {
     right: -35px;
-    width: 150px;
-    height: 150px;
-    font-size: 56px;
+    width: 125px;
+    height: 125px;
+    font-size: 46px;
   }
 }
 
-@media (max-width: 380px) {
-  .home-promo-content {
-    padding: 24px 19px;
+@media (max-width: 760px) {
+  .home-shopping-paths {
+    margin-bottom: 60px;
   }
 
-  .home-promo-content h1 {
-    font-size: 38px;
+  .home-shopping-heading {
+    margin-bottom: 18px;
   }
 
-  .home-shopping-card {
-    min-height: 250px;
-    padding: 22px 19px;
+  .home-shopping-heading h2 {
+    font-size: clamp(27px, 7vw, 36px);
+    letter-spacing: -1.5px;
+  }
+
+  .home-shopping-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .home-shopping-card,
+  .home-shopping-card:nth-child(2) {
+    min-height: 205px;
+    padding: 18px 15px;
+    border-radius: 8px;
+    transform: none;
+  }
+
+  .home-shopping-card:hover,
+  .home-shopping-card:nth-child(2):hover {
+    transform: translateY(-3px);
+  }
+
+  .home-shopping-kicker {
+    margin-bottom: 8px;
+    font-size: 8px;
+    letter-spacing: 1px;
   }
 
   .home-shopping-card h3 {
-    font-size: 32px;
+    font-size: clamp(21px, 4.8vw, 30px);
+    letter-spacing: -1.2px;
+    overflow-wrap: anywhere;
+  }
+
+  .home-shopping-card p {
+    margin: 9px 0 12px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .home-shopping-link {
+    min-height: 33px;
+    gap: 8px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .home-shopping-orbit {
+    top: 43%;
+    right: -45px;
+    width: 105px;
+    height: 105px;
+    font-size: 38px;
   }
 }
 
+@media (max-width: 420px) {
+  .home-shopping-card,
+  .home-shopping-card:nth-child(2) {
+    min-height: 195px;
+    padding: 16px 12px;
+  }
 
+  .home-shopping-index {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .home-shopping-card h3 {
+    font-size: 21px;
+  }
+
+  .home-shopping-card p {
+    font-size: 9px;
+  }
+
+  .home-shopping-link {
+    font-size: 8px;
+  }
+
+  .home-shopping-orbit {
+    right: -52px;
+    width: 92px;
+    height: 92px;
+    font-size: 33px;
+  }
+}
