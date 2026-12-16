@@ -3619,4 +3619,21 @@
 
 
 
+/* ONIONFRYS — REFERENCE HOMEPAGE IMAGE FIT */
+
+.reference-product-image img,
+.reference-home-container .home-promo-image img,
+.reference-home-container .home-product-image img,
+.reference-home-container .of-editorial-image img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+.reference-product-image,
+.reference-home-container .home-promo-image,
+.reference-home-container .home-product-image {
+  background-color: #f2f1ed;
+}
+
+
 
