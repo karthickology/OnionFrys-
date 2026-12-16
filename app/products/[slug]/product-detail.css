@@ -991,3 +991,18 @@
   }
 }
 
+
+
+
+/* ONIONFRYS — PRODUCT DETAIL IMAGE FIT */
+
+.product-detail-gallery-column img,
+.related-products-section .product-image-wrap img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+.product-detail-gallery-column,
+.related-products-section .product-image-wrap {
+  background-color: #f2f1ed;
+}
