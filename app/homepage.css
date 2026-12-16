@@ -2549,3 +2549,36 @@
     font-size: 33px;
   }
 }
+
+
+
+/* =========================================================
+   ONIONFRYS — RESPONSIVE IMAGE FIT
+   Preserve image proportions; prevent unwanted cropping.
+   ========================================================= */
+
+.home-promo-image img,
+.home-product-image img,
+.home-pick-image img,
+.home-social-tile img,
+.of-editorial-image img,
+.of-editorial-featured-image img,
+.of-editorial-space img,
+.of-editorial-details-image img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+/* Keep the existing image areas and give contained images
+   a neutral background where the image doesn't fill the box. */
+
+.home-promo-image,
+.home-product-image,
+.home-pick-image,
+.home-social-tile,
+.of-editorial-image,
+.of-editorial-featured-image,
+.of-editorial-space,
+.of-editorial-details-image {
+  background-color: #f2f1ed;
+}
