@@ -916,3 +916,22 @@
     flex-direction: column;
   }
 }
+
+
+
+
+/* ONIONFRYS — DIGITAL IMAGE FIT */
+
+.digital-product-image img,
+.digital-detail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+/* Keep existing card and gallery dimensions. */
+.digital-product-image,
+.digital-detail-image {
+  background-color: #f2f1ed;
+}
