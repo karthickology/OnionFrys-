@@ -152,8 +152,10 @@ export default async function DigitalHomePage() {
                 style={{
                   display: "block",
                   width: "100%",
+                  height: "auto",
                   maxHeight: "360px",
-                  objectFit: "cover",
+                  objectFit: "contain",
+                  objectPosition: "center",
                   borderRadius: "12px",
                 }}
               />
